@@ -4,26 +4,109 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title} + ' - Lumina ERP'">Lumina ERP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            50: '#fdf2f8', 100: '#fce7f3', 200: '#fbcfe8', 300: '#f9a8d4',
+                            400: '#f472b6', 500: '#ec4899', 600: '#db2777', 700: '#be185d',
+                            800: '#9d174d', 900: '#831843'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer components {
+            .card { @apply bg-white rounded-2xl border border-slate-200 shadow-sm; }
+            .field { @apply w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-600 transition-all; }
+            .label { @apply block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1; }
+            .btn-primary { @apply inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all; }
+            .btn-ghost { @apply inline-flex items-center gap-2 text-slate-600 hover:bg-slate-100 font-medium text-sm px-4 py-2.5 rounded-xl transition-colors; }
+            .btn-icon { @apply inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors; }
+            .th { @apply p-4; }
+            .td { @apply p-4; }
+            .badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium; }
+        }
+    </style>
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide) lucide.createIcons();
+            var path = location.pathname;
+            document.querySelectorAll('a[data-nav]').forEach(function (a) {
+                var href = new URL(a.href).pathname;
+                if (path === href || path.indexOf(href + '/') === 0) {
+                    a.classList.remove('text-slate-600', 'hover:bg-slate-100');
+                    a.classList.add('bg-brand-50', 'text-brand-700');
+                }
+            });
+            var sb = document.getElementById('sidebar'), ov = document.getElementById('sidebar-overlay');
+            function toggle(open) {
+                sb.classList.toggle('-translate-x-full', !open);
+                ov.classList.toggle('hidden', !open);
+            }
+            var btn = document.getElementById('menu-btn');
+            if (btn) btn.addEventListener('click', function () { toggle(sb.classList.contains('-translate-x-full')); });
+            if (ov) ov.addEventListener('click', function () { toggle(false); });
+        });
+    </script>
 </head>
 <body>
-<nav th:fragment="nav" class="bg-purple-700 text-white px-6 py-3 flex flex-wrap gap-x-5 gap-y-2 items-center">
-    <a th:href="@{/dashboard}" class="text-xl font-bold mr-4">Lumina ERP</a>
-    <a th:href="@{/agendamentos}" class="text-sm hover:underline">Agenda</a>
-    <a th:href="@{/clientes}" class="text-sm hover:underline">Clientes</a>
-    <a th:href="@{/servicos}" class="text-sm hover:underline">Servicos</a>
-    <a th:href="@{/estoque}" class="text-sm hover:underline">Estoque</a>
-    <a sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/profissionais}" class="text-sm hover:underline">Profissionais</a>
-    <a sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/financeiro}" class="text-sm hover:underline">Financeiro</a>
-    <a sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/admin/usuarios}" class="text-sm hover:underline">Usuarios</a>
-    <form th:action="@{/logout}" method="post" class="ml-auto">
-        <span class="text-sm mr-3" sec:authentication="name">usuario</span>
-        <button type="submit" class="text-sm underline">Sair</button>
-    </form>
-</nav>
+<th:block th:fragment="nav">
+    <!-- Topbar mobile -->
+    <header class="md:hidden fixed top-0 inset-x-0 z-30 h-14 bg-white border-b border-slate-200 flex items-center px-4 gap-3">
+        <button id="menu-btn" type="button" class="text-slate-600" aria-label="Abrir menu"><i data-lucide="menu" class="w-6 h-6"></i></button>
+        <span class="font-bold text-slate-900 tracking-tight">Lumina ERP</span>
+    </header>
+    <div id="sidebar-overlay" class="hidden md:hidden fixed inset-0 z-30 bg-slate-900/40"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between p-4 -translate-x-full md:translate-x-0 transition-transform">
+        <div>
+            <a th:href="@{/dashboard}" class="flex items-center gap-3 px-3 py-4 mb-4">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-xl shadow-md">L</div>
+                <span class="font-bold text-lg text-slate-900 tracking-tight">Lumina ERP</span>
+            </a>
+            <nav class="space-y-1">
+                <a data-nav th:href="@{/dashboard}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard</a>
+                <a data-nav th:href="@{/agendamentos}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="calendar" class="w-5 h-5"></i> Agenda</a>
+                <a data-nav th:href="@{/clientes}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="users" class="w-5 h-5"></i> Clientes</a>
+                <a data-nav th:href="@{/servicos}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="scissors" class="w-5 h-5"></i> Serviços</a>
+                <a data-nav th:href="@{/estoque}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="package" class="w-5 h-5"></i> Estoque</a>
+                <a data-nav sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/profissionais}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="user-round-cog" class="w-5 h-5"></i> Profissionais</a>
+                <a data-nav sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/financeiro}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="dollar-sign" class="w-5 h-5"></i> Financeiro</a>
+                <a data-nav sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/admin/usuarios}" class="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-600 hover:bg-slate-100 transition-colors">
+                    <i data-lucide="shield-check" class="w-5 h-5"></i> Usuários</a>
+            </nav>
+        </div>
+        <form th:action="@{/logout}" method="post" class="border-t border-slate-100 pt-4 flex items-center justify-between px-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-8 h-8 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4"></i></div>
+                <p class="text-xs font-semibold text-slate-800 truncate" sec:authentication="name">usuario</p>
+            </div>
+            <button type="submit" class="text-slate-400 hover:text-red-600 p-1" title="Sair" aria-label="Sair"><i data-lucide="log-out" class="w-4 h-4"></i></button>
+        </form>
+    </aside>
+</th:block>
 <div th:fragment="flash">
-    <p th:if="${sucesso}" th:text="${sucesso}" class="mb-4 p-3 rounded bg-green-100 text-green-800 text-sm"></p>
-    <p th:if="${erro}" th:text="${erro}" class="mb-4 p-3 rounded bg-red-100 text-red-800 text-sm"></p>
+    <p th:if="${sucesso}" th:text="${sucesso}" class="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"></p>
+    <p th:if="${erro}" th:text="${erro}" class="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm"></p>
 </div>
 </body>
 </html>

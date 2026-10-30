@@ -1,31 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Agendamento')}"></head>
-<body class="bg-gray-50">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased md:pl-64 pt-14 md:pt-0">
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="p-6 max-w-xl mx-auto">
-    <h1 class="text-2xl font-semibold mb-4">Novo agendamento</h1>
+<main class="p-6 md:p-8 max-w-xl mx-auto">
+    <h1 class="text-2xl font-bold text-slate-900 mb-4">Novo agendamento</h1>
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <form th:action="@{/agendamentos/salvar}" th:object="${form}" method="post" class="bg-white p-6 rounded shadow space-y-4">
+    <form th:action="@{/agendamentos/salvar}" th:object="${form}" method="post" class="card p-6 space-y-4">
         <div>
-            <label class="block text-sm font-medium mb-1">Cliente</label>
-            <select th:field="*{clienteId}" class="w-full border rounded px-3 py-2">
+            <label class="label">Cliente</label>
+            <select th:field="*{clienteId}" class="field">
                 <option value="">Selecione...</option>
                 <option th:each="c : ${clientes}" th:value="${c.id}" th:text="${c.nome}"></option>
             </select>
             <p th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}" class="text-red-600 text-sm"></p>
         </div>
         <div>
-            <label class="block text-sm font-medium mb-1">Profissional</label>
-            <select th:field="*{profissionalId}" class="w-full border rounded px-3 py-2">
+            <label class="label">Profissional</label>
+            <select th:field="*{profissionalId}" class="field">
                 <option value="">Selecione...</option>
                 <option th:each="p : ${profissionais}" th:value="${p.id}" th:text="${p.nome}"></option>
             </select>
             <p th:if="${#fields.hasErrors('profissionalId')}" th:errors="*{profissionalId}" class="text-red-600 text-sm"></p>
         </div>
         <div>
-            <label class="block text-sm font-medium mb-1">Servico</label>
-            <select th:field="*{servicoId}" class="w-full border rounded px-3 py-2">
+            <label class="label">Serviço</label>
+            <select th:field="*{servicoId}" class="field">
                 <option value="">Selecione...</option>
                 <option th:each="s : ${servicos}" th:value="${s.id}"
                         th:text="${s.nome} + ' (' + ${s.duracaoMinutos} + ' min - ' + ${#numbers.formatCurrency(s.preco)} + ')'"></option>
@@ -33,25 +33,25 @@
             <p th:if="${#fields.hasErrors('servicoId')}" th:errors="*{servicoId}" class="text-red-600 text-sm"></p>
         </div>
         <div>
-            <label class="block text-sm font-medium mb-1">Data e hora</label>
-            <input type="datetime-local" th:field="*{dataHoraInicio}" class="w-full border rounded px-3 py-2">
+            <label class="label">Data e hora</label>
+            <input type="datetime-local" th:field="*{dataHoraInicio}" class="field">
             <p th:if="${#fields.hasErrors('dataHoraInicio')}" th:errors="*{dataHoraInicio}" class="text-red-600 text-sm"></p>
         </div>
         <div>
-            <label class="block text-sm font-medium mb-1">Valor cobrado (opcional - padrao: preco do servico)</label>
-            <input type="number" step="0.01" min="0" th:field="*{valorCobrado}" class="w-full border rounded px-3 py-2">
+            <label class="label">Valor cobrado (opcional - padrão: preço do serviço)</label>
+            <input type="number" step="0.01" min="0" th:field="*{valorCobrado}" class="field">
         </div>
         <label class="flex items-center gap-2 text-sm">
             <input type="checkbox" th:field="*{encaixe}">
-            Encaixe (permite atender junto com outro horario da mesma profissional)
+            Encaixe (permite atender junto com outro horário da mesma profissional)
         </label>
         <div>
-            <label class="block text-sm font-medium mb-1">Observacoes</label>
-            <textarea th:field="*{observacoes}" rows="2" class="w-full border rounded px-3 py-2"></textarea>
+            <label class="label">Observações</label>
+            <textarea th:field="*{observacoes}" rows="2" class="field"></textarea>
         </div>
         <div class="flex gap-3">
-            <button class="bg-purple-600 text-white px-5 py-2 rounded">Agendar</button>
-            <a th:href="@{/agendamentos}" class="px-5 py-2 text-gray-600">Cancelar</a>
+            <button class="btn-primary">Agendar</button>
+            <a th:href="@{/agendamentos}" class="btn-ghost">Cancelar</a>
         </div>
     </form>
 </main>

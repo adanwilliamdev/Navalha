@@ -1,39 +1,39 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Clientes')}"></head>
-<body class="bg-gray-50">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased md:pl-64 pt-14 md:pt-0">
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="p-6 max-w-6xl mx-auto">
+<main class="p-6 md:p-8 max-w-6xl mx-auto">
     <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-semibold">Clientes</h1>
-        <a th:href="@{/clientes/novo}" class="bg-purple-600 text-white px-4 py-2 rounded text-sm">+ Nova cliente</a>
+        <h1 class="text-2xl font-bold text-slate-900">Clientes</h1>
+        <a th:href="@{/clientes/novo}" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> Nova cliente</a>
     </div>
     <div th:replace="~{fragments/layout :: flash}"></div>
     <form th:action="@{/clientes}" method="get" class="mb-4 flex gap-2">
-        <input type="text" name="q" th:value="${q}" placeholder="Buscar por nome" class="border rounded px-3 py-2 w-64">
-        <button class="bg-gray-200 px-4 py-2 rounded text-sm">Buscar</button>
+        <input type="text" name="q" th:value="${q}" placeholder="Buscar por nome" class="field !w-64">
+        <button class="btn-ghost border border-slate-200"><i data-lucide="search" class="w-4 h-4"></i> Buscar</button>
     </form>
-    <table class="w-full bg-white rounded shadow text-sm">
-        <thead class="bg-gray-100 text-left"><tr>
-            <th class="p-3">Nome</th><th class="p-3">Telefone</th><th class="p-3">E-mail</th><th class="p-3"></th>
+    <div class="card overflow-x-auto"><table class="w-full text-sm text-left">
+        <thead class="bg-slate-50/50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-100"><tr>
+            <th class="th">Nome</th><th class="th">Telefone</th><th class="th">E-mail</th><th class="th"></th>
         </tr></thead>
         <tbody>
-        <tr th:each="c : ${clientes}" class="border-t">
-            <td class="p-3" th:text="${c.nome}">Nome</td>
-            <td class="p-3" th:text="${c.telefone}">Telefone</td>
-            <td class="p-3" th:text="${c.email}">E-mail</td>
-            <td class="p-3 text-right whitespace-nowrap">
-                <a th:href="@{/clientes/{id}/ficha(id=${c.id})}" class="text-purple-700 underline mr-3">Ficha</a>
-                <a th:href="@{/clientes/{id}/editar(id=${c.id})}" class="text-purple-700 underline mr-3">Editar</a>
+        <tr th:each="c : ${clientes}" class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
+            <td class="td" th:text="${c.nome}">Nome</td>
+            <td class="td" th:text="${c.telefone}">Telefone</td>
+            <td class="td" th:text="${c.email}">E-mail</td>
+            <td class="td text-right whitespace-nowrap">
+                <a th:href="@{/clientes/{id}/ficha(id=${c.id})}" class="btn-icon text-brand-700 hover:bg-brand-50"><i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Ficha</a>
+                <a th:href="@{/clientes/{id}/editar(id=${c.id})}" class="btn-icon text-brand-700 hover:bg-brand-50"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar</a>
                 <form th:action="@{/clientes/{id}/inativar(id=${c.id})}" method="post" class="inline"
                       onsubmit="return confirm('Inativar esta cliente?')">
-                    <button class="text-red-600 underline">Inativar</button>
+                    <button class="btn-icon text-red-600 hover:bg-red-50"><i data-lucide="archive" class="w-3.5 h-3.5"></i> Inativar</button>
                 </form>
             </td>
         </tr>
-        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="4" class="p-4 text-gray-500">Nenhuma cliente encontrada.</td></tr>
+        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="4" class="p-12 text-center text-slate-500 font-medium">Nenhuma cliente encontrada.</td></tr>
         </tbody>
-    </table>
+    </table></div>
 </main>
 </body>
 </html>

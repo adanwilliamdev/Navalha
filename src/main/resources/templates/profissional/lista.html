@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Profissionais')}"></head>
-<body class="bg-gray-50">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased md:pl-64 pt-14 md:pt-0">
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="p-6 max-w-6xl mx-auto">
+<main class="p-6 md:p-8 max-w-6xl mx-auto">
     <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-semibold">Profissionais</h1>
-        <a th:href="@{/profissionais/novo}" class="bg-purple-600 text-white px-4 py-2 rounded text-sm">+ Nova profissional</a>
+        <h1 class="text-2xl font-bold text-slate-900">Profissionais</h1>
+        <a th:href="@{/profissionais/novo}" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> Nova profissional</a>
     </div>
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <table class="w-full bg-white rounded shadow text-sm">
-        <thead class="bg-gray-100 text-left"><tr>
-            <th class="p-3">Nome</th><th class="p-3">Especialidade</th><th class="p-3">Comissao</th>
-            <th class="p-3">Google Calendar</th><th class="p-3"></th>
+    <div class="card overflow-x-auto"><table class="w-full text-sm text-left">
+        <thead class="bg-slate-50/50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-100"><tr>
+            <th class="th">Nome</th><th class="th">Especialidade</th><th class="th">Comissão</th>
+            <th class="th">Google Calendar</th><th class="th"></th>
         </tr></thead>
         <tbody>
-        <tr th:each="p : ${profissionais}" class="border-t">
-            <td class="p-3" th:text="${p.nome}">Nome</td>
-            <td class="p-3" th:text="${p.especialidade}">Especialidade</td>
-            <td class="p-3" th:text="${p.comissaoPadrao} + '%'">0%</td>
-            <td class="p-3" th:text="${p.googleCalendarId != null} ? 'Conectado' : '-'">-</td>
-            <td class="p-3 text-right whitespace-nowrap">
-                <a th:href="@{/profissionais/{id}/editar(id=${p.id})}" class="text-purple-700 underline mr-3">Editar</a>
+        <tr th:each="p : ${profissionais}" class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
+            <td class="td" th:text="${p.nome}">Nome</td>
+            <td class="td" th:text="${p.especialidade}">Especialidade</td>
+            <td class="td" th:text="${p.comissaoPadrao} + '%'">0%</td>
+            <td class="td"><span class="badge" th:classappend="${p.googleCalendarId != null} ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'" th:text="${p.googleCalendarId != null} ? 'Conectado' : 'Não conectado'">-</span></td>
+            <td class="td text-right whitespace-nowrap">
+                <a th:href="@{/profissionais/{id}/editar(id=${p.id})}" class="btn-icon text-brand-700 hover:bg-brand-50"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar</a>
                 <form th:action="@{/profissionais/{id}/inativar(id=${p.id})}" method="post" class="inline"
                       onsubmit="return confirm('Inativar esta profissional?')">
-                    <button class="text-red-600 underline">Inativar</button>
+                    <button class="btn-icon text-red-600 hover:bg-red-50"><i data-lucide="archive" class="w-3.5 h-3.5"></i> Inativar</button>
                 </form>
             </td>
         </tr>
-        <tr th:if="${#lists.isEmpty(profissionais)}"><td colspan="5" class="p-4 text-gray-500">Nenhuma profissional cadastrada.</td></tr>
+        <tr th:if="${#lists.isEmpty(profissionais)}"><td colspan="5" class="p-12 text-center text-slate-500 font-medium">Nenhuma profissional cadastrada.</td></tr>
         </tbody>
-    </table>
+    </table></div>
 </main>
 </body>
 </html>

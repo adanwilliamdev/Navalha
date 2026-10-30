@@ -1,36 +1,36 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Servico')}"></head>
-<body class="bg-gray-50">
+<head th:replace="~{fragments/layout :: head('Serviço')}"></head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased md:pl-64 pt-14 md:pt-0">
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="p-6 max-w-xl mx-auto">
-    <h1 class="text-2xl font-semibold mb-4" th:text="${servico.id == null} ? 'Novo servico' : 'Editar servico'">Servico</h1>
-    <form th:action="@{/servicos/salvar}" th:object="${servico}" method="post" class="bg-white p-6 rounded shadow space-y-4">
+<main class="p-6 md:p-8 max-w-xl mx-auto">
+    <h1 class="text-2xl font-bold text-slate-900 mb-4" th:text="${servico.id == null} ? 'Novo servico' : 'Editar servico'">Serviço</h1>
+    <form th:action="@{/servicos/salvar}" th:object="${servico}" method="post" class="card p-6 space-y-4">
         <input type="hidden" th:field="*{id}">
         <div>
-            <label class="block text-sm font-medium mb-1">Nome</label>
-            <input type="text" th:field="*{nome}" class="w-full border rounded px-3 py-2">
+            <label class="label">Nome</label>
+            <input type="text" th:field="*{nome}" class="field">
             <p th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" class="text-red-600 text-sm"></p>
         </div>
         <div>
-            <label class="block text-sm font-medium mb-1">Categoria</label>
-            <input type="text" th:field="*{categoria}" placeholder="Cabelo, Unhas, Estetica..." class="w-full border rounded px-3 py-2">
+            <label class="label">Categoria</label>
+            <input type="text" th:field="*{categoria}" placeholder="Cabelo, Unhas, Estética..." class="field">
         </div>
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium mb-1">Duracao (minutos)</label>
-                <input type="number" min="5" step="5" th:field="*{duracaoMinutos}" class="w-full border rounded px-3 py-2">
+                <label class="label">Duração (minutos)</label>
+                <input type="number" min="5" step="5" th:field="*{duracaoMinutos}" class="field">
                 <p th:if="${#fields.hasErrors('duracaoMinutos')}" th:errors="*{duracaoMinutos}" class="text-red-600 text-sm"></p>
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Preco (R$)</label>
-                <input type="number" min="0" step="0.01" th:field="*{preco}" class="w-full border rounded px-3 py-2">
+                <label class="label">Preço (R$)</label>
+                <input type="number" min="0" step="0.01" th:field="*{preco}" class="field">
                 <p th:if="${#fields.hasErrors('preco')}" th:errors="*{preco}" class="text-red-600 text-sm"></p>
             </div>
         </div>
         <div class="flex gap-3">
-            <button class="bg-purple-600 text-white px-5 py-2 rounded">Salvar</button>
-            <a th:href="@{/servicos}" class="px-5 py-2 text-gray-600">Cancelar</a>
+            <button class="btn-primary">Salvar</button>
+            <a th:href="@{/servicos}" class="btn-ghost">Cancelar</a>
         </div>
     </form>
 </main>

@@ -1,44 +1,44 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
-<body class="bg-gray-50">
+<head th:replace="~{fragments/layout :: head('Usuários')}"></head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased md:pl-64 pt-14 md:pt-0">
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="p-6 max-w-4xl mx-auto">
-    <h1 class="text-2xl font-semibold mb-4">Usuarios de acesso</h1>
+<main class="p-6 md:p-8 max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-slate-900 mb-4">Usuários de acesso</h1>
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <table class="w-full bg-white rounded shadow text-sm mb-8">
-        <thead class="bg-gray-100 text-left"><tr>
-            <th class="p-3">Nome</th><th class="p-3">E-mail</th><th class="p-3">Perfil</th><th class="p-3">Status</th><th class="p-3"></th>
+    <div class="card overflow-x-auto mb-8"><table class="w-full text-sm text-left">
+        <thead class="bg-slate-50/50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-100"><tr>
+            <th class="th">Nome</th><th class="th">E-mail</th><th class="th">Perfil</th><th class="th">Status</th><th class="th"></th>
         </tr></thead>
         <tbody>
-        <tr th:each="u : ${usuarios}" class="border-t">
-            <td class="p-3" th:text="${u.nome}">Nome</td>
-            <td class="p-3" th:text="${u.email}">email</td>
-            <td class="p-3" th:text="${#strings.setJoin(u.perfis, ', ')}">ADMINISTRADORA</td>
-            <td class="p-3" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
-            <td class="p-3 text-right">
+        <tr th:each="u : ${usuarios}" class="border-t border-slate-100 hover:bg-slate-50/80 transition-colors">
+            <td class="td" th:text="${u.nome}">Nome</td>
+            <td class="td" th:text="${u.email}">email</td>
+            <td class="td" th:text="${#strings.setJoin(u.perfis, ', ')}">ADMINISTRADORA</td>
+            <td class="td"><span class="badge" th:classappend="${u.ativo} ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</span></td>
+            <td class="td text-right">
                 <form th:action="@{/admin/usuarios/{id}/alternar(id=${u.id})}" method="post">
-                    <button class="text-purple-700 underline" th:text="${u.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+                    <button class="btn-icon text-brand-700 hover:bg-brand-50" th:text="${u.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
                 </form>
             </td>
         </tr>
         </tbody>
-    </table>
-    <h2 class="text-lg font-semibold mb-2">Novo usuario</h2>
-    <form th:action="@{/admin/usuarios}" method="post" class="bg-white p-4 rounded shadow grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div><label class="block text-sm font-medium mb-1">Nome</label>
-            <input type="text" name="nome" required class="w-full border rounded px-3 py-2"></div>
-        <div><label class="block text-sm font-medium mb-1">E-mail</label>
-            <input type="email" name="email" required class="w-full border rounded px-3 py-2"></div>
-        <div><label class="block text-sm font-medium mb-1">Senha (min. 6 caracteres)</label>
-            <input type="password" name="senha" minlength="6" required class="w-full border rounded px-3 py-2"></div>
-        <div><label class="block text-sm font-medium mb-1">Telefone</label>
-            <input type="text" name="telefone" class="w-full border rounded px-3 py-2"></div>
-        <div><label class="block text-sm font-medium mb-1">Perfil</label>
-            <select name="perfil" class="w-full border rounded px-3 py-2">
+    </table></div>
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Novo usuario</h2>
+    <form th:action="@{/admin/usuarios}" method="post" class="card p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="label">Nome</label>
+            <input type="text" name="nome" required class="field"></div>
+        <div><label class="label">E-mail</label>
+            <input type="email" name="email" required class="field"></div>
+        <div><label class="label">Senha (min. 6 caracteres)</label>
+            <input type="password" name="senha" minlength="6" required class="field"></div>
+        <div><label class="label">Telefone</label>
+            <input type="text" name="telefone" class="field"></div>
+        <div><label class="label">Perfil</label>
+            <select name="perfil" class="field">
                 <option th:each="p : ${perfis}" th:value="${p}" th:text="${p}"></option>
             </select></div>
-        <div class="flex items-end"><button class="bg-purple-600 text-white px-5 py-2 rounded">Criar usuario</button></div>
+        <div class="flex items-end"><button class="btn-primary">Criar usuario</button></div>
     </form>
 </main>
 </body>

@@ -1,55 +1,68 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Agenda')}"></head>
-<body class="bg-gray-50">
+<body class="bg-slate-50 font-sans text-slate-800 antialiased md:pl-64 pt-14 md:pt-0">
 <nav th:replace="~{fragments/layout :: nav}"></nav>
-<main class="p-6 max-w-6xl mx-auto">
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-2xl font-semibold">Agenda</h1>
-        <a th:href="@{/agendamentos/novo}" class="bg-purple-600 text-white px-4 py-2 rounded text-sm">+ Novo agendamento</a>
-    </div>
+<main class="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
     <div th:replace="~{fragments/layout :: flash}"></div>
-    <div class="flex items-center gap-3 mb-4">
-        <a th:href="@{/agendamentos(data=${anterior})}" class="px-3 py-1 bg-gray-200 rounded">&larr;</a>
-        <form th:action="@{/agendamentos}" method="get">
-            <input type="date" name="data" th:value="${dia}" onchange="this.form.submit()" class="border rounded px-3 py-1">
-        </form>
-        <a th:href="@{/agendamentos(data=${proximo})}" class="px-3 py-1 bg-gray-200 rounded">&rarr;</a>
+    <div class="card overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <h1 class="text-lg font-bold text-slate-900 mr-2">Agenda do Dia</h1>
+                <a th:href="@{/agendamentos(data=${anterior})}" class="btn-ghost !px-2.5 border border-slate-200" aria-label="Dia anterior"><i data-lucide="chevron-left" class="w-4 h-4"></i></a>
+                <form th:action="@{/agendamentos}" method="get">
+                    <input type="date" name="data" th:value="${dia}" onchange="this.form.submit()" class="field !w-auto !py-2">
+                </form>
+                <a th:href="@{/agendamentos(data=${proximo})}" class="btn-ghost !px-2.5 border border-slate-200" aria-label="Próximo dia"><i data-lucide="chevron-right" class="w-4 h-4"></i></a>
+            </div>
+            <a th:href="@{/agendamentos/novo}" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i> Novo Agendamento</a>
+        </div>
+        <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-slate-50/50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-100">
+                    <th class="th">Horário</th><th class="th">Cliente</th><th class="th">Serviço</th>
+                    <th class="th">Profissional</th><th class="th">Status</th><th class="th text-right">Ações</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-sm">
+            <tr th:each="a : ${agendamentos}" class="hover:bg-slate-50/80 transition-colors" th:classappend="${a.status == 'CANCELADO'} ? 'text-slate-400'">
+                <td class="td font-semibold text-slate-900 whitespace-nowrap" th:text="${#temporals.format(a.dataHoraInicio,'HH:mm')} + ' - ' + ${#temporals.format(a.dataHoraFim,'HH:mm')}">09:00 - 10:00</td>
+                <td class="td font-medium" th:text="${a.cliente.nome}">Cliente</td>
+                <td class="td text-slate-600" th:text="${a.servico.nome}">Serviço</td>
+                <td class="td text-slate-600" th:text="${a.profissional.nome}">Profissional</td>
+                <td class="td whitespace-nowrap">
+                    <span class="badge"
+                          th:classappend="${a.status == 'AGENDADO'} ? 'bg-amber-100 text-amber-800' : (${a.status == 'CONFIRMADO'} ? 'bg-emerald-100 text-emerald-800' : (${a.status == 'CONCLUIDO'} ? 'bg-sky-100 text-sky-800' : 'bg-red-100 text-red-800'))"
+                          th:text="${a.status == 'AGENDADO'} ? 'Pendente' : (${a.status == 'CONFIRMADO'} ? 'Confirmado' : (${a.status == 'CONCLUIDO'} ? 'Concluído' : 'Cancelado'))">Pendente</span>
+                    <span th:if="${a.encaixe}" class="badge bg-violet-100 text-violet-800 ml-1">encaixe</span>
+                </td>
+                <td class="td text-right whitespace-nowrap">
+                    <form th:if="${a.status == 'AGENDADO'}" th:action="@{/agendamentos/{id}/confirmar(id=${a.id})}" method="post" class="inline">
+                        <input type="hidden" name="data" th:value="${dia}">
+                        <button class="btn-icon text-brand-700 hover:bg-brand-50"><i data-lucide="check" class="w-3.5 h-3.5"></i> Confirmar</button>
+                    </form>
+                    <form th:if="${a.status == 'AGENDADO' or a.status == 'CONFIRMADO'}" th:action="@{/agendamentos/{id}/concluir(id=${a.id})}" method="post" class="inline">
+                        <input type="hidden" name="data" th:value="${dia}">
+                        <button class="btn-icon text-emerald-700 hover:bg-emerald-50"><i data-lucide="check-check" class="w-3.5 h-3.5"></i> Concluir</button>
+                    </form>
+                    <form th:if="${a.status == 'AGENDADO' or a.status == 'CONFIRMADO'}" th:action="@{/agendamentos/{id}/cancelar(id=${a.id})}" method="post" class="inline"
+                          onsubmit="return confirm('Cancelar este agendamento?')">
+                        <input type="hidden" name="data" th:value="${dia}">
+                        <button class="btn-icon text-red-600 hover:bg-red-50"><i data-lucide="x" class="w-3.5 h-3.5"></i> Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(agendamentos)}">
+                <td colspan="6" class="p-12 text-center text-slate-400">
+                    <i data-lucide="calendar-x" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>
+                    <p class="font-medium text-slate-600">Nenhum agendamento neste dia.</p>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
     </div>
-    <table class="w-full bg-white rounded shadow text-sm">
-        <thead class="bg-gray-100 text-left"><tr>
-            <th class="p-3">Horario</th><th class="p-3">Cliente</th><th class="p-3">Servico</th>
-            <th class="p-3">Profissional</th><th class="p-3">Status</th><th class="p-3"></th>
-        </tr></thead>
-        <tbody>
-        <tr th:each="a : ${agendamentos}" class="border-t" th:classappend="${a.status == 'CANCELADO'} ? 'text-gray-400 line-through'">
-            <td class="p-3 whitespace-nowrap" th:text="${#temporals.format(a.dataHoraInicio,'HH:mm')} + ' - ' + ${#temporals.format(a.dataHoraFim,'HH:mm')}">09:00 - 10:00</td>
-            <td class="p-3" th:text="${a.cliente.nome}">Cliente</td>
-            <td class="p-3" th:text="${a.servico.nome}">Servico</td>
-            <td class="p-3" th:text="${a.profissional.nome}">Profissional</td>
-            <td class="p-3">
-                <span th:text="${a.status}">AGENDADO</span>
-                <span th:if="${a.encaixe}" class="ml-1 text-xs bg-yellow-100 text-yellow-800 px-1 rounded">encaixe</span>
-            </td>
-            <td class="p-3 text-right whitespace-nowrap">
-                <form th:if="${a.status == 'AGENDADO'}" th:action="@{/agendamentos/{id}/confirmar(id=${a.id})}" method="post" class="inline">
-                    <input type="hidden" name="data" th:value="${dia}">
-                    <button class="text-purple-700 underline mr-2">Confirmar</button>
-                </form>
-                <form th:if="${a.status == 'AGENDADO' or a.status == 'CONFIRMADO'}" th:action="@{/agendamentos/{id}/concluir(id=${a.id})}" method="post" class="inline">
-                    <input type="hidden" name="data" th:value="${dia}">
-                    <button class="text-green-700 underline mr-2">Concluir</button>
-                </form>
-                <form th:if="${a.status == 'AGENDADO' or a.status == 'CONFIRMADO'}" th:action="@{/agendamentos/{id}/cancelar(id=${a.id})}" method="post" class="inline"
-                      onsubmit="return confirm('Cancelar este agendamento?')">
-                    <input type="hidden" name="data" th:value="${dia}">
-                    <button class="text-red-600 underline">Cancelar</button>
-                </form>
-            </td>
-        </tr>
-        <tr th:if="${#lists.isEmpty(agendamentos)}"><td colspan="6" class="p-4 text-gray-500">Nenhum agendamento neste dia.</td></tr>
-        </tbody>
-    </table>
 </main>
 </body>
 </html>
