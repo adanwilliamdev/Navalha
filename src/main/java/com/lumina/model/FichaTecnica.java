@@ -10,7 +10,8 @@ public class FichaTecnica {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    @OneToOne(optional = false)
+    @JoinColumn(name = "cliente_id", unique = true)
     private Cliente cliente;
 
     private String tipo;

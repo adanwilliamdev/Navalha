@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Cliente')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-xl mx-auto">
+    <h1 class="text-2xl font-semibold mb-4" th:text="${cliente.id == null} ? 'Nova cliente' : 'Editar cliente'">Cliente</h1>
+    <form th:action="@{/clientes/salvar}" th:object="${cliente}" method="post" class="bg-white p-6 rounded shadow space-y-4">
+        <input type="hidden" th:field="*{id}">
+        <div>
+            <label class="block text-sm font-medium mb-1">Nome</label>
+            <input type="text" th:field="*{nome}" class="w-full border rounded px-3 py-2">
+            <p th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}" class="text-red-600 text-sm"></p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Telefone (com DDD)</label>
+            <input type="text" th:field="*{telefone}" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">E-mail</label>
+            <input type="text" th:field="*{email}" class="w-full border rounded px-3 py-2">
+            <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-red-600 text-sm"></p>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Observacoes</label>
+            <textarea th:field="*{observacoes}" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+        <div class="flex gap-3">
+            <button class="bg-purple-600 text-white px-5 py-2 rounded">Salvar</button>
+            <a th:href="@{/clientes}" class="px-5 py-2 text-gray-600">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

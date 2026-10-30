@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Ficha tecnica')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-4xl mx-auto">
+    <h1 class="text-2xl font-semibold mb-1">Ficha tecnica</h1>
+    <p class="text-gray-600 mb-4" th:text="${cliente.nome}">Cliente</p>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <form th:action="@{/clientes/{id}/ficha(id=${cliente.id})}" th:object="${ficha}" method="post" class="bg-white p-6 rounded shadow space-y-4 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">Tipo (cabelo / unha / pele)</label>
+                <input type="text" th:field="*{tipo}" class="w-full border rounded px-3 py-2">
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Porosidade</label>
+                <input type="text" th:field="*{porosidade}" class="w-full border rounded px-3 py-2">
+            </div>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Alergias</label>
+            <input type="text" th:field="*{alergias}" class="w-full border rounded px-3 py-2">
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Historico de quimicas</label>
+            <textarea th:field="*{historicoQuimicas}" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Observacoes</label>
+            <textarea th:field="*{observacoes}" rows="3" class="w-full border rounded px-3 py-2"></textarea>
+        </div>
+        <div class="flex gap-3">
+            <button class="bg-purple-600 text-white px-5 py-2 rounded">Salvar ficha</button>
+            <a th:href="@{/clientes}" class="px-5 py-2 text-gray-600">Voltar</a>
+        </div>
+    </form>
+
+    <h2 class="text-xl font-semibold mb-3">Galeria antes / depois</h2>
+    <form th:action="@{/clientes/{id}/ficha/fotos(id=${cliente.id},_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data"
+          class="bg-white p-4 rounded shadow flex flex-wrap gap-3 items-end mb-6">
+        <div>
+            <label class="block text-sm font-medium mb-1">Imagem</label>
+            <input type="file" name="arquivo" accept="image/*" required class="text-sm">
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Momento</label>
+            <select name="tipo" class="border rounded px-3 py-2">
+                <option value="ANTES">Antes</option>
+                <option value="DEPOIS">Depois</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Legenda</label>
+            <input type="text" name="legenda" class="border rounded px-3 py-2">
+        </div>
+        <button class="bg-purple-600 text-white px-5 py-2 rounded">Enviar</button>
+    </form>
+    <p th:if="${#lists.isEmpty(fotos)}" class="text-sm text-gray-500">Nenhuma foto ainda.</p>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <figure th:each="f : ${fotos}" class="bg-white rounded shadow overflow-hidden">
+            <img th:src="@{'/uploads/' + ${f.arquivo}}" th:alt="${f.legenda}" class="w-full h-48 object-cover">
+            <figcaption class="p-3 text-sm flex justify-between items-center">
+                <span>
+                    <b th:text="${f.tipo == 'ANTES'} ? 'Antes' : 'Depois'">Antes</b>
+                    <span th:text="${f.legenda}" class="text-gray-500"></span>
+                    <span class="block text-xs text-gray-400" th:text="${#temporals.format(f.dataHora,'dd/MM/yyyy HH:mm')}"></span>
+                </span>
+                <form th:action="@{/clientes/{id}/ficha/fotos/{fid}/remover(id=${cliente.id},fid=${f.id})}" method="post"
+                      onsubmit="return confirm('Remover esta foto?')">
+                    <button class="text-red-600 underline">Remover</button>
+                </form>
+            </figcaption>
+        </figure>
+    </div>
+</main>
+</body>
+</html>

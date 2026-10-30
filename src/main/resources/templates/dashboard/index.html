@@ -1,31 +1,52 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Lumina ERP - Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
 <body class="bg-gray-50">
-    <nav class="bg-purple-700 text-white px-6 py-3 flex justify-between items-center">
-        <span class="text-xl font-bold">Lumina ERP</span>
-        <a th:href="@{/logout}" class="text-sm">Sair</a>
-    </nav>
-    <main class="p-6 max-w-6xl mx-auto">
-        <h1 class="text-2xl font-semibold mb-6">Dashboard</h1>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="bg-white p-5 rounded shadow">
-                <p class="text-gray-500 text-sm">Agendamentos Hoje</p>
-                <p class="text-3xl font-bold text-purple-700" th:text="${agendamentosHoje ?: 0}">0</p>
-            </div>
-            <div class="bg-white p-5 rounded shadow">
-                <p class="text-gray-500 text-sm">Clientes Ativos</p>
-                <p class="text-3xl font-bold text-purple-700" th:text="${clientesAtivos ?: 0}">0</p>
-            </div>
-            <div class="bg-white p-5 rounded shadow">
-                <p class="text-gray-500 text-sm">Receita do Mes</p>
-                <p class="text-3xl font-bold text-purple-700" th:text="${receitaMes ?: 'R$ 0,00'}">R$ 0,00</p>
-            </div>
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-6xl mx-auto">
+    <h1 class="text-2xl font-semibold mb-6">Dashboard</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded shadow">
+            <p class="text-gray-500 text-sm">Agendamentos Hoje</p>
+            <p class="text-3xl font-bold text-purple-700" th:text="${agendamentosHoje}">0</p>
         </div>
-    </main>
+        <div class="bg-white p-5 rounded shadow">
+            <p class="text-gray-500 text-sm">Clientes Ativos</p>
+            <p class="text-3xl font-bold text-purple-700" th:text="${clientesAtivos}">0</p>
+        </div>
+        <div class="bg-white p-5 rounded shadow" sec:authorize="hasRole('ADMINISTRADORA')">
+            <p class="text-gray-500 text-sm">Receita do Mes</p>
+            <p class="text-3xl font-bold text-purple-700" th:text="${#numbers.formatCurrency(receitaMes)}">R$ 0,00</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+        <section class="bg-white p-5 rounded shadow">
+            <h2 class="font-semibold mb-3">Atendimentos de hoje</h2>
+            <p th:if="${#lists.isEmpty(proximos)}" class="text-sm text-gray-500">Nenhum atendimento hoje.</p>
+            <ul class="divide-y">
+                <li th:each="a : ${proximos}" class="py-2 text-sm flex justify-between">
+                    <span>
+                        <b th:text="${#temporals.format(a.dataHoraInicio, 'HH:mm')}">09:00</b>
+                        <span th:text="${a.cliente.nome} + ' - ' + ${a.servico.nome}">Cliente - Servico</span>
+                    </span>
+                    <span class="text-gray-500" th:text="${a.profissional.nome}">Profissional</span>
+                </li>
+            </ul>
+            <a th:href="@{/agendamentos/novo}" class="inline-block mt-3 text-sm text-purple-700 underline">+ Novo agendamento</a>
+        </section>
+        <section class="bg-white p-5 rounded shadow">
+            <h2 class="font-semibold mb-3">Estoque baixo</h2>
+            <p th:if="${#lists.isEmpty(estoqueBaixo)}" class="text-sm text-gray-500">Tudo em dia.</p>
+            <ul class="divide-y">
+                <li th:each="p : ${estoqueBaixo}" class="py-2 text-sm flex justify-between">
+                    <span th:text="${p.nome}">Produto</span>
+                    <span class="text-red-600" th:text="${p.quantidadeEstoque} + ' ' + ${p.unidade}">1 un</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+</main>
 </body>
 </html>

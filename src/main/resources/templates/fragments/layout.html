@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' - Lumina ERP'">Lumina ERP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<nav th:fragment="nav" class="bg-purple-700 text-white px-6 py-3 flex flex-wrap gap-x-5 gap-y-2 items-center">
+    <a th:href="@{/dashboard}" class="text-xl font-bold mr-4">Lumina ERP</a>
+    <a th:href="@{/agendamentos}" class="text-sm hover:underline">Agenda</a>
+    <a th:href="@{/clientes}" class="text-sm hover:underline">Clientes</a>
+    <a th:href="@{/servicos}" class="text-sm hover:underline">Servicos</a>
+    <a th:href="@{/estoque}" class="text-sm hover:underline">Estoque</a>
+    <a sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/profissionais}" class="text-sm hover:underline">Profissionais</a>
+    <a sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/financeiro}" class="text-sm hover:underline">Financeiro</a>
+    <a sec:authorize="hasRole('ADMINISTRADORA')" th:href="@{/admin/usuarios}" class="text-sm hover:underline">Usuarios</a>
+    <form th:action="@{/logout}" method="post" class="ml-auto">
+        <span class="text-sm mr-3" sec:authentication="name">usuario</span>
+        <button type="submit" class="text-sm underline">Sair</button>
+    </form>
+</nav>
+<div th:fragment="flash">
+    <p th:if="${sucesso}" th:text="${sucesso}" class="mb-4 p-3 rounded bg-green-100 text-green-800 text-sm"></p>
+    <p th:if="${erro}" th:text="${erro}" class="mb-4 p-3 rounded bg-red-100 text-red-800 text-sm"></p>
+</div>
+</body>
+</html>

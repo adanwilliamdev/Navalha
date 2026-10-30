@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-4xl mx-auto">
+    <h1 class="text-2xl font-semibold mb-4">Usuarios de acesso</h1>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <table class="w-full bg-white rounded shadow text-sm mb-8">
+        <thead class="bg-gray-100 text-left"><tr>
+            <th class="p-3">Nome</th><th class="p-3">E-mail</th><th class="p-3">Perfil</th><th class="p-3">Status</th><th class="p-3"></th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="u : ${usuarios}" class="border-t">
+            <td class="p-3" th:text="${u.nome}">Nome</td>
+            <td class="p-3" th:text="${u.email}">email</td>
+            <td class="p-3" th:text="${#strings.setJoin(u.perfis, ', ')}">ADMINISTRADORA</td>
+            <td class="p-3" th:text="${u.ativo} ? 'Ativo' : 'Inativo'">Ativo</td>
+            <td class="p-3 text-right">
+                <form th:action="@{/admin/usuarios/{id}/alternar(id=${u.id})}" method="post">
+                    <button class="text-purple-700 underline" th:text="${u.ativo} ? 'Desativar' : 'Ativar'">Desativar</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <h2 class="text-lg font-semibold mb-2">Novo usuario</h2>
+    <form th:action="@{/admin/usuarios}" method="post" class="bg-white p-4 rounded shadow grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div><label class="block text-sm font-medium mb-1">Nome</label>
+            <input type="text" name="nome" required class="w-full border rounded px-3 py-2"></div>
+        <div><label class="block text-sm font-medium mb-1">E-mail</label>
+            <input type="email" name="email" required class="w-full border rounded px-3 py-2"></div>
+        <div><label class="block text-sm font-medium mb-1">Senha (min. 6 caracteres)</label>
+            <input type="password" name="senha" minlength="6" required class="w-full border rounded px-3 py-2"></div>
+        <div><label class="block text-sm font-medium mb-1">Telefone</label>
+            <input type="text" name="telefone" class="w-full border rounded px-3 py-2"></div>
+        <div><label class="block text-sm font-medium mb-1">Perfil</label>
+            <select name="perfil" class="w-full border rounded px-3 py-2">
+                <option th:each="p : ${perfis}" th:value="${p}" th:text="${p}"></option>
+            </select></div>
+        <div class="flex items-end"><button class="bg-purple-600 text-white px-5 py-2 rounded">Criar usuario</button></div>
+    </form>
+</main>
+</body>
+</html>

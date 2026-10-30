@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Insumos')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-3xl mx-auto">
+    <h1 class="text-2xl font-semibold mb-1">Insumos do servico</h1>
+    <p class="text-gray-600 mb-4" th:text="${servico.nome}">Servico</p>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <p class="text-sm text-gray-500 mb-3">Estes produtos sao baixados automaticamente do estoque quando o atendimento e concluido.</p>
+    <table class="w-full bg-white rounded shadow text-sm mb-6">
+        <thead class="bg-gray-100 text-left"><tr><th class="p-3">Produto</th><th class="p-3">Quantidade por atendimento</th><th class="p-3"></th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${insumos}" class="border-t">
+            <td class="p-3" th:text="${i.produto.nome}">Produto</td>
+            <td class="p-3" th:text="${i.quantidade} + ' ' + ${i.produto.unidade}">1 un</td>
+            <td class="p-3 text-right">
+                <form th:action="@{/servicos/{id}/insumos/{iid}/remover(id=${servico.id},iid=${i.id})}" method="post">
+                    <button class="text-red-600 underline">Remover</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(insumos)}"><td colspan="3" class="p-4 text-gray-500">Nenhum insumo vinculado.</td></tr>
+        </tbody>
+    </table>
+    <form th:action="@{/servicos/{id}/insumos(id=${servico.id})}" method="post" class="bg-white p-4 rounded shadow flex flex-wrap gap-3 items-end">
+        <div>
+            <label class="block text-sm font-medium mb-1">Produto</label>
+            <select name="produtoId" required class="border rounded px-3 py-2">
+                <option th:each="p : ${produtos}" th:value="${p.id}" th:text="${p.nome}"></option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-sm font-medium mb-1">Quantidade</label>
+            <input type="number" name="quantidade" step="0.001" min="0.001" required class="border rounded px-3 py-2 w-32">
+        </div>
+        <button class="bg-purple-600 text-white px-5 py-2 rounded">Adicionar</button>
+        <a th:href="@{/servicos}" class="px-3 py-2 text-gray-600">Voltar</a>
+    </form>
+</main>
+</body>
+</html>

@@ -1,6 +1,8 @@
 package com.lumina.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Entity
@@ -10,8 +12,11 @@ public class Cliente {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Informe o nome")
     private String nome;
     private String telefone;
+
+    @Email(message = "E-mail invalido")
     private String email;
 
     @OneToOne
@@ -20,4 +25,7 @@ public class Cliente {
 
     @Column(columnDefinition = "TEXT")
     private String observacoes;
+
+    @Builder.Default
+    private Boolean ativo = true;
 }

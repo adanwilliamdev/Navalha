@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Profissionais')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-semibold">Profissionais</h1>
+        <a th:href="@{/profissionais/novo}" class="bg-purple-600 text-white px-4 py-2 rounded text-sm">+ Nova profissional</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <table class="w-full bg-white rounded shadow text-sm">
+        <thead class="bg-gray-100 text-left"><tr>
+            <th class="p-3">Nome</th><th class="p-3">Especialidade</th><th class="p-3">Comissao</th>
+            <th class="p-3">Google Calendar</th><th class="p-3"></th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="p : ${profissionais}" class="border-t">
+            <td class="p-3" th:text="${p.nome}">Nome</td>
+            <td class="p-3" th:text="${p.especialidade}">Especialidade</td>
+            <td class="p-3" th:text="${p.comissaoPadrao} + '%'">0%</td>
+            <td class="p-3" th:text="${p.googleCalendarId != null} ? 'Conectado' : '-'">-</td>
+            <td class="p-3 text-right whitespace-nowrap">
+                <a th:href="@{/profissionais/{id}/editar(id=${p.id})}" class="text-purple-700 underline mr-3">Editar</a>
+                <form th:action="@{/profissionais/{id}/inativar(id=${p.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Inativar esta profissional?')">
+                    <button class="text-red-600 underline">Inativar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(profissionais)}"><td colspan="5" class="p-4 text-gray-500">Nenhuma profissional cadastrada.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

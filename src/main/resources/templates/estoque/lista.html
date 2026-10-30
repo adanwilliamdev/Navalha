@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Estoque')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-semibold">Estoque</h1>
+        <a th:href="@{/estoque/novo}" class="bg-purple-600 text-white px-4 py-2 rounded text-sm">+ Novo produto</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <table class="w-full bg-white rounded shadow text-sm">
+        <thead class="bg-gray-100 text-left"><tr>
+            <th class="p-3">Produto</th><th class="p-3">Tipo</th><th class="p-3">Em estoque</th>
+            <th class="p-3">Minimo</th><th class="p-3">Custo unit.</th><th class="p-3">Entrada</th><th class="p-3"></th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="p : ${produtos}" class="border-t"
+            th:classappend="${p.estoqueMinimo != null and p.quantidadeEstoque.compareTo(p.estoqueMinimo) <= 0} ? 'bg-red-50'">
+            <td class="p-3" th:text="${p.nome}">Produto</td>
+            <td class="p-3" th:text="${p.tipo}">Tipo</td>
+            <td class="p-3 font-semibold" th:text="${p.quantidadeEstoque} + ' ' + ${p.unidade}">0</td>
+            <td class="p-3" th:text="${p.estoqueMinimo}">-</td>
+            <td class="p-3" th:text="${p.custoUnitario != null} ? ${#numbers.formatCurrency(p.custoUnitario)} : '-'">-</td>
+            <td class="p-3">
+                <form th:action="@{/estoque/{id}/entrada(id=${p.id})}" method="post" class="flex gap-1">
+                    <input type="number" name="quantidade" step="0.001" min="0.001" required placeholder="Qtd" class="border rounded px-2 py-1 w-20">
+                    <button class="bg-gray-200 px-2 rounded">+</button>
+                </form>
+            </td>
+            <td class="p-3 text-right"><a th:href="@{/estoque/{id}/editar(id=${p.id})}" class="text-purple-700 underline">Editar</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(produtos)}"><td colspan="7" class="p-4 text-gray-500">Nenhum produto cadastrado.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

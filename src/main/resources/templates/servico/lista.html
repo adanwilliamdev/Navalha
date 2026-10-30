@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Servicos')}"></head>
+<body class="bg-gray-50">
+<nav th:replace="~{fragments/layout :: nav}"></nav>
+<main class="p-6 max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-2xl font-semibold">Servicos</h1>
+        <a th:href="@{/servicos/novo}" class="bg-purple-600 text-white px-4 py-2 rounded text-sm">+ Novo servico</a>
+    </div>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <table class="w-full bg-white rounded shadow text-sm">
+        <thead class="bg-gray-100 text-left"><tr>
+            <th class="p-3">Servico</th><th class="p-3">Categoria</th><th class="p-3">Duracao</th><th class="p-3">Preco</th><th class="p-3"></th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="s : ${servicos}" class="border-t">
+            <td class="p-3" th:text="${s.nome}">Nome</td>
+            <td class="p-3" th:text="${s.categoria}">Categoria</td>
+            <td class="p-3" th:text="${s.duracaoMinutos} + ' min'">60 min</td>
+            <td class="p-3" th:text="${#numbers.formatCurrency(s.preco)}">R$ 0,00</td>
+            <td class="p-3 text-right whitespace-nowrap">
+                <a th:href="@{/servicos/{id}/insumos(id=${s.id})}" class="text-purple-700 underline mr-3">Insumos</a>
+                <a th:href="@{/servicos/{id}/editar(id=${s.id})}" class="text-purple-700 underline mr-3">Editar</a>
+                <form th:action="@{/servicos/{id}/inativar(id=${s.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Inativar este servico?')">
+                    <button class="text-red-600 underline">Inativar</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(servicos)}"><td colspan="5" class="p-4 text-gray-500">Nenhum servico cadastrado.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
