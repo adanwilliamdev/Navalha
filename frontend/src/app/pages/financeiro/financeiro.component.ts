@@ -98,19 +98,20 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
     /* o saldo é o destaque; entrou e saiu ficam em segundo plano */
     .caixa { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 0; padding: 0; overflow: hidden; border-radius: var(--raio-g); margin-bottom: 1.25rem; }
     .valor-caixa { display: flex; flex-direction: column; gap: .2rem; padding: 1.5rem 1.75rem; }
-    .valor-caixa + .valor-caixa { border-left: 1.5px dashed rgba(201, 160, 95, .22); }
-    .valor-caixa span { color: var(--texto-suave); }
-    .valor-caixa strong { font-family: var(--fonte-titulo); font-weight: 600; font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1.05; }
+    .valor-caixa + .valor-caixa { border-left: 1px solid var(--linha); }
+    .valor-caixa span { color: var(--suave-txt); }
+    .valor-caixa strong { font-weight: 800; font-stretch: 118%; font-size: clamp(1.7rem, 2.6vw, 2.2rem); line-height: 1.05; }
     .entrou strong { color: var(--ok); }
     .saiu strong { color: var(--erro); }
-    .saldo { background: var(--latao-bruma); }
-    .saldo strong { color: var(--latao-forte); font-size: clamp(2.5rem, 4vw, 3.3rem); }
-    @media (max-width: 760px) { .caixa { grid-template-columns: 1fr; } .valor-caixa + .valor-caixa { border-left: 0; border-top: 1.5px dashed rgba(201, 160, 95, .22); } }
+    .saldo { background: var(--marinho); }
+    .saldo span { color: var(--niquel); }
+    .saldo strong { color: #fff; font-size: clamp(2.1rem, 3.4vw, 2.9rem); }
+    @media (max-width: 760px) { .caixa { grid-template-columns: 1fr; } .valor-caixa + .valor-caixa { border-left: 0; border-top: 1px solid var(--linha); } }
 
     .comissoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
-    .comissoes li { display: flex; align-items: center; gap: .85rem; padding: .6rem .8rem .6rem .6rem; border-radius: var(--raio-m); background: var(--couro); }
+    .comissoes li { display: flex; align-items: center; gap: .85rem; padding: .6rem .8rem .6rem .6rem; border-radius: var(--raio-m); background: var(--ladrilho-2); }
     .comissoes .vazio { justify-content: center; }
-    .soma { font-weight: 700; color: var(--latao-forte); }
+    .soma { font-weight: 800; color: var(--tinta); }
     .val { font-weight: 600; white-space: nowrap; }
     .val.RECEITA { color: var(--ok); }
     .val.DESPESA { color: var(--erro); }

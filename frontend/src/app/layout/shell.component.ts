@@ -44,62 +44,59 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
     </div>
   `,
   styles: [`
-    .app { display: flex; gap: 1.25rem; padding: 1.25rem; min-height: 100vh; }
+    .app { display: flex; min-height: 100vh; }
 
-    /* barra lateral em carvão, com filete de latão */
+    /* barra lateral em marinho de letreiro, encostada na borda */
     .lateral {
-      position: sticky; top: 1.25rem; flex: none; width: 252px; height: calc(100vh - 2.5rem);
-      display: flex; flex-direction: column; gap: 1.6rem; padding: 1.5rem 1rem 1rem;
-      color: var(--creme); overflow: hidden;
-      border-radius: 18px;
-      background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
-      border: 1px solid rgba(201, 160, 95, .16);
-      box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9);
+      position: sticky; top: 0; flex: none; width: 250px; height: 100vh;
+      display: flex; flex-direction: column; gap: 1.75rem; padding: 1.6rem 0 1rem;
+      color: var(--papel); overflow: hidden; background: var(--marinho);
     }
+    .marca { display: flex; align-items: center; padding: 0 1.4rem; color: #fff; text-decoration: none; }
 
-    .marca { display: flex; align-items: center; padding: 0 .5rem; color: var(--creme); text-decoration: none; }
-
-    nav { display: flex; flex-direction: column; gap: .25rem; flex: 1; overflow-y: auto; scrollbar-width: none; }
+    nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: none; }
     nav a {
-      display: flex; align-items: center; gap: .85rem; padding: .72rem 1rem; border-radius: var(--raio-m);
-      color: #c9bca6; text-decoration: none; font-weight: 500; transition: background .25s, color .25s;
+      position: relative; display: flex; align-items: center; gap: .85rem; padding: .7rem 1.4rem .7rem 1.6rem;
+      color: var(--niquel); text-decoration: none; font-weight: 550; transition: background .15s, color .15s;
     }
-    nav a:hover { background: rgba(239, 228, 207, .06); color: var(--creme); }
-    nav a.ativo {
-      color: var(--latao-forte); font-weight: 600;
-      background: var(--latao-claro);
-      box-shadow: inset 3px 0 0 var(--latao);
+    nav a:hover { background: var(--marinho-2); color: #fff; }
+    nav a.ativo { color: #fff; font-weight: 700; background: var(--marinho-2); }
+    /* o poste marca onde você está */
+    nav a.ativo::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .55rem;
+      background: var(--poste); background-size: 67.88px 67.88px;
     }
-    nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: var(--latao-forte); }
+    nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: #fff; outline-offset: -3px; }
 
-    .perfil { display: flex; align-items: center; gap: .7rem; padding: .6rem; border-radius: 14px; background: rgba(239, 228, 207, .05); }
+    .perfil { display: flex; align-items: center; gap: .7rem; margin: 0 .8rem; padding: .7rem .6rem; border-top: 1px solid var(--marinho-3); }
     .avatar {
-      flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
-      border-radius: var(--raio-m); background: linear-gradient(180deg, #d8b072, #c09550); color: #1b1408;
-      font-family: var(--fonte-titulo); font-size: 1.5rem; font-weight: 700;
+      flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+      border-radius: var(--raio-m); background: var(--papel); color: var(--marinho);
+      font-size: 1.2rem; font-weight: 800; font-stretch: 125%;
     }
     .quem { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
     .quem strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .quem small { color: var(--texto-suave); font-size: .8rem; }
-    .sair { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--creme); background: rgba(239, 228, 207, .08); border-color: transparent; }
-    .sair:hover { background: rgba(239, 228, 207, .16); border-color: transparent; }
+    .quem small { color: var(--niquel); font-size: .8rem; }
+    .sair { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--papel); background: transparent; border-color: var(--marinho-3); }
+    .sair:hover { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
 
-    main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: .75rem .75rem 2.5rem; }
+    main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 2.25rem 2rem 3rem; }
 
     /* celular e tablet: a barra vira uma faixa fixa na base */
     @media (max-width: 900px) {
-      .app { flex-direction: column; padding: .9rem .9rem 6.5rem; }
+      .app { flex-direction: column; padding-bottom: 5.5rem; }
       .lateral {
-        position: fixed; z-index: 30; top: auto; left: .75rem; right: .75rem; bottom: .75rem; width: auto; height: auto;
-        flex-direction: row; align-items: center; gap: .25rem; padding: .45rem; border-radius: 18px;
+        position: fixed; z-index: 30; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: auto;
+        flex-direction: row; align-items: center; gap: .25rem; padding: .35rem .5rem;
+        border-top: 3px solid var(--vermelho);
       }
       .marca, .quem { display: none; }
       nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: .15rem; }
       nav a { flex: none; flex-direction: column; gap: .1rem; padding: .45rem .8rem; border-radius: var(--raio-m); font-size: .7rem; }
-      nav a.ativo { box-shadow: inset 0 -3px 0 var(--latao); }
-      .perfil { flex: none; padding: 0; background: none; }
+      nav a.ativo::before { top: auto; bottom: 0; left: .5rem; right: .5rem; width: auto; height: .3rem; }
+      .perfil { flex: none; padding: 0; margin: 0; border: 0; }
       .avatar { display: none; }
-      main { padding: .25rem 0 0; }
+      main { padding: 1.4rem 1rem 1rem; }
     }
   `],
 })

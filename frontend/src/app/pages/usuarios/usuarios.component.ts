@@ -128,13 +128,13 @@ interface FormUsuario {
     .perfis { display: grid; gap: .6rem; margin-bottom: 1.1rem; }
     .perfil-opcao {
       display: flex; align-items: flex-start; gap: .75rem; padding: .8rem 1rem; margin: 0; cursor: pointer;
-      border: 1.5px solid rgba(201, 160, 95, .26); border-radius: var(--raio-m); background: var(--couro);
+      border: 1.5px solid var(--linha-forte); border-radius: var(--raio-m); background: var(--ladrilho-2);
       font-weight: 500;
     }
-    .perfil-opcao.marcado { border-color: var(--latao); background: var(--latao-bruma); }
+    .perfil-opcao.marcado { border-color: var(--vermelho); background: var(--vermelho-bruma); }
     .perfil-opcao input { margin-top: .2rem; }
     .perfil-opcao span { display: flex; flex-direction: column; }
-    .perfil-opcao small { color: var(--texto-suave); font-weight: 400; }
+    .perfil-opcao small { color: var(--suave-txt); font-weight: 400; }
   `],
 })
 export class UsuariosComponent implements OnInit {

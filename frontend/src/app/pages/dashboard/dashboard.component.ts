@@ -23,7 +23,7 @@ import { API } from '../../core/api';
     @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
 
     @if (d(); as d) {
-      <section class="card numeros" aria-label="Resumo">
+      <section class="placar" aria-label="Resumo">
         <div class="numero">
           <strong>{{ d.agendamentosHoje }}</strong>
           <span>{{ d.agendamentosHoje === 1 ? 'atendimento hoje' : 'atendimentos hoje' }}</span>
@@ -43,12 +43,17 @@ import { API } from '../../core/api';
       <div class="grid cols-2">
         <section class="card">
           <h2>Próximos atendimentos</h2>
-          <ol class="fio">
+          <ol class="fila">
             @for (a of d.proximos; track a.id) {
               <li>
-                <time>{{ a.dataHoraInicio | date:'EEE dd/MM, HH:mm' }}</time>
-                <strong>{{ a.cliente.nome }}</strong>
-                <span class="suave">{{ a.servico.nome }} com {{ a.profissional.nome }}</span>
+                <time [attr.datetime]="a.dataHoraInicio">
+                  <strong>{{ a.dataHoraInicio | date:'HH:mm' }}</strong>
+                  <small>{{ a.dataHoraInicio | date:'EEE dd/MM' }}</small>
+                </time>
+                <div>
+                  <strong>{{ a.cliente.nome }}</strong>
+                  <span class="suave">{{ a.servico.nome }} com {{ a.profissional.nome }}</span>
+                </div>
               </li>
             } @empty {
               <li class="vazio">Nada marcado por enquanto. <a routerLink="/agenda">Agendar um atendimento</a></li>
@@ -80,31 +85,33 @@ import { API } from '../../core/api';
   `,
   styles: [`
     .atalho {
-      display: inline-flex; padding: .65rem 1.3rem; border-radius: var(--raio-m); font-weight: 600; text-decoration: none;
-      color: #1b1408; background: linear-gradient(180deg, #d8b072, #c09550); box-shadow: 0 10px 24px -14px rgba(201, 160, 95, .7);
-      transition: transform .2s, filter .2s;
+      display: inline-flex; padding: .62rem 1.3rem; border-radius: var(--raio-m); font-weight: 650; text-decoration: none;
+      color: #fff; background: var(--vermelho); border: 1.5px solid var(--vermelho); transition: background .15s;
     }
-    .atalho:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .atalho:hover { background: var(--vermelho-forte); border-color: var(--vermelho-forte); }
 
-    /* resumo em um painel só, separado por fios, em vez de três cartões iguais */
-    .numeros { display: flex; flex-wrap: wrap; padding: 0; margin-bottom: 1.25rem; overflow: hidden; border-radius: var(--raio-g); }
-    .numero { flex: 1 1 200px; padding: 1.5rem 1.75rem; display: flex; flex-direction: column; gap: .15rem; }
-    .numero + .numero { border-left: 1.5px dashed rgba(201, 160, 95, .22); }
-    .numero strong { font-family: var(--fonte-titulo); font-size: clamp(2.5rem, 4vw, 3.3rem); font-weight: 600; line-height: 1; color: var(--latao-forte); }
-    .numero span { color: var(--texto-suave); }
+    /* o placar: números grandes num painel de letreiro, como o quadro de preços da parede */
+    .placar { display: flex; flex-wrap: wrap; margin-bottom: 1.25rem; background: var(--marinho); color: var(--papel); border-radius: var(--raio-g); }
+    .numero { flex: 1 1 150px; padding: 1.5rem 1.75rem 1.6rem; display: flex; flex-direction: column; gap: .3rem; }
+    .numero:last-child:not(:first-child) { flex: 2 1 280px; }
+    .numero + .numero { border-left: 1px solid var(--marinho-3); }
+    .numero strong { font-size: clamp(2rem, 3.4vw, 2.9rem); white-space: nowrap; font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -.02em; color: #fff; font-variant-numeric: tabular-nums; }
+    .numero span { color: var(--niquel); }
+    @media (max-width: 640px) { .numero + .numero { border-left: 0; border-top: 1px solid var(--marinho-3); } }
 
-    /* linha do tempo: a ordem cronológica é a informação */
-    .fio { list-style: none; margin: 0; padding: 0 0 0 1.6rem; position: relative; display: flex; flex-direction: column; gap: 1.1rem; }
-    .fio::before { content: ''; position: absolute; left: .4rem; top: .5rem; bottom: .5rem; width: 2px; border-radius: 2px; background: rgba(201, 160, 95, .3); }
-    .fio li { position: relative; display: flex; flex-direction: column; }
-    .fio li:not(.vazio)::before { content: ''; position: absolute; left: -1.62rem; top: .4rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--latao); box-shadow: 0 0 0 4px var(--latao-claro); }
-    .fio time { font-size: .85rem; font-weight: 600; color: var(--latao-forte); }
-    .fio li.vazio { padding: .5rem 0; text-align: left; }
-    .fio li.vazio::before { display: none; }
+    /* fila do dia: a hora é a informação principal, então ela vem primeiro */
+    .fila { list-style: none; margin: 0; padding: 0; }
+    .fila li { display: grid; grid-template-columns: 5.2rem 1fr; gap: 1rem; align-items: baseline; padding: .8rem 0; border-top: 1px solid var(--linha); }
+    .fila li:first-child { border-top: 0; padding-top: 0; }
+    .fila time { display: flex; flex-direction: column; line-height: 1.15; }
+    .fila time strong { font-size: 1.45rem; font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; }
+    .fila time small { color: var(--suave-txt); font-size: .8rem; }
+    .fila div { display: flex; flex-direction: column; }
+    .fila li.vazio { display: block; text-align: left; padding: .5rem 0; border: 0; }
 
-    .niveis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.1rem; }
-    .barra { height: .55rem; margin-top: .5rem; border-radius: 999px; background: var(--aviso-claro); overflow: hidden; }
-    .barra i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--bordo), var(--aviso)); }
+    .niveis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.2rem; }
+    .barra { height: .6rem; margin-top: .5rem; border-radius: 1px; background: var(--ladrilho-3); overflow: hidden; }
+    .barra i { display: block; height: 100%; background: var(--vermelho); }
     .niveis .vazio { text-align: left; padding: .5rem 0; }
   `],
 })

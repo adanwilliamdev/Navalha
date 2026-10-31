@@ -69,9 +69,9 @@ function hoje(): string {
       </form>
     }
 
-    <ul class="dia">
+    <ul class="livro">
       @for (a of agendamentos(); track a.id) {
-        <li class="atend" [class.apagado]="a.status === 'CANCELADO' || a.status === 'FALTOU'">
+        <li class="atend" [class.apagado]="a.status === 'CANCELADO' || a.status === 'FALTOU'" [class.agora]="emAndamento(a)">
           <div class="hora">
             <strong>{{ a.dataHoraInicio | date:'HH:mm' }}</strong>
             <small>até {{ a.dataHoraFim | date:'HH:mm' }}</small>
@@ -81,6 +81,7 @@ function hoje(): string {
             <p class="suave">{{ a.servico.nome }} com {{ a.profissional.nome }}</p>
           </div>
           <div class="marcas">
+            @if (emAndamento(a)) { <span class="badge agora">Na cadeira</span> }
             @if (a.encaixe) { <span class="badge encaixe">Encaixe</span> }
             @if (a.googleEventId) { <span class="badge google" title="Evento criado no Google Agenda">Google</span> }
             <span [class]="'badge ' + a.status">{{ rotulo(a.status) }}</span>
@@ -95,32 +96,32 @@ function hoje(): string {
           </div>
         </li>
       } @empty {
-        <li class="card vazio">Nenhum atendimento neste dia. Use “Agendar” para marcar o primeiro.</li>
+        <li class="vazio">Nenhum atendimento neste dia. Use “Agendar” para marcar o primeiro.</li>
       }
     </ul>
   `,
   styles: [`
-    .dia { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; }
+    /* a agenda é um livro de horários: linhas pautadas, hora à esquerda */
+    .livro { list-style: none; margin: 0; padding: 0; background: var(--ladrilho); border: 1px solid var(--linha); border-top: 3px solid var(--marinho); border-radius: 0 0 var(--raio-g) var(--raio-g); }
     .atend {
-      display: grid; grid-template-columns: 5.6rem 1fr auto auto; align-items: center; gap: 1.1rem;
-      padding: .9rem 1.2rem .9rem .9rem; border-radius: var(--raio-g);
-      background: var(--superficie); border: var(--borda-card); box-shadow: var(--sombra);
-      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-      transition: transform .25s, background .25s;
+      position: relative; display: grid; grid-template-columns: 6.2rem 1fr auto auto; align-items: center; gap: 1.1rem;
+      padding: 1rem 1.25rem 1rem 1.4rem; border-top: 1px solid var(--linha); transition: background .15s;
     }
-    .atend:hover { background: var(--couro-alto); transform: translateX(3px); }
-    .atend.apagado { opacity: .62; }
-    .hora {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .7rem .4rem;
-      border-radius: var(--raio-m); background: var(--latao-claro); color: var(--latao-forte);
-    }
-    .hora strong { font-family: var(--fonte-titulo); font-size: 1.9rem; font-weight: 600; line-height: 1.05; }
-    .hora small { color: var(--texto-suave); font-size: .75rem; }
+    .atend:first-child { border-top: 0; }
+    .atend:hover { background: var(--ladrilho-2); }
+    .atend.apagado { opacity: .6; }
+    .atend.apagado .quem h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
+    .atend.agora { background: var(--vermelho-bruma); }
+    .atend.agora::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .4rem; background: var(--poste); background-size: 67.88px 67.88px; }
+    .hora { display: flex; flex-direction: column; line-height: 1.1; }
+    .hora strong { font-size: 1.7rem; font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .hora small { color: var(--suave-txt); font-size: .78rem; margin-top: .15rem; }
     .quem h3 { margin-bottom: .1rem; }
     .marcas { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
     .botoes { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
+    .vazio { padding: 2.5rem 1rem; }
     @media (max-width: 760px) {
-      .atend { grid-template-columns: 5rem 1fr; border-radius: var(--raio-g); }
+      .atend { grid-template-columns: 5.2rem 1fr; padding: .9rem 1rem .9rem 1.2rem; }
       .marcas, .botoes { grid-column: 1 / -1; justify-content: flex-start; }
     }
   `],
@@ -153,6 +154,13 @@ export class AgendaComponent implements OnInit {
       next: l => this.agendamentos.set(l),
       error: e => this.erro.set(mensagemErro(e)),
     });
+  }
+
+  /** Atendimento acontecendo agora (hoje, entre início e fim, ainda não encerrado). */
+  emAndamento(a: Agendamento): boolean {
+    if (a.status !== 'AGENDADO' && a.status !== 'CONFIRMADO') return false;
+    const agora = Date.now();
+    return new Date(a.dataHoraInicio).getTime() <= agora && agora < new Date(a.dataHoraFim).getTime();
   }
 
   mudarDia(delta: number) {
