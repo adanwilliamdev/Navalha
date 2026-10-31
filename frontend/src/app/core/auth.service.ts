@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { Perfil, Sessao } from './models';
+import { API } from './api';
 
 const CHAVE = 'lumina.sessao';
 
@@ -16,7 +17,7 @@ export class AuthService {
   readonly isAdmin = computed(() => this.temPerfil('ADMINISTRADORA'));
 
   login(email: string, senha: string) {
-    return this.http.post<Sessao>('/api/auth/login', { email, senha }).pipe(
+    return this.http.post<Sessao>(`${API}/auth/login`, { email, senha }).pipe(
       tap(s => {
         localStorage.setItem(CHAVE, JSON.stringify(s));
         this.sessao.set(s);

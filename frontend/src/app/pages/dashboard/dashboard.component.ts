@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { Dashboard } from '../../core/models';
 import { mensagemErro } from '../../core/erro';
+import { API } from '../../core/api';
 
 @Component({
   selector: 'app-dashboard',
@@ -50,7 +51,7 @@ export class DashboardComponent {
   erro = signal('');
 
   constructor() {
-    inject(HttpClient).get<Dashboard>('/api/dashboard').subscribe({
+    inject(HttpClient).get<Dashboard>(`${API}/dashboard`).subscribe({
       next: r => this.d.set(r),
       error: e => this.erro.set(mensagemErro(e)),
     });

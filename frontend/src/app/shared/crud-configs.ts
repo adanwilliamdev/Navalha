@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { API } from '../core/api';
 
 export interface Campo {
   chave: string;
@@ -36,7 +37,7 @@ export interface CrudConfig {
 }
 
 export const CLIENTES: CrudConfig = {
-  titulo: 'Clientes', singular: 'cliente', url: '/api/clientes', busca: true,
+  titulo: 'Clientes', singular: 'cliente', url: `${API}/clientes`, busca: true,
   campos: [
     { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true },
     { chave: 'telefone', rotulo: 'Telefone (WhatsApp)', tipo: 'tel' },
@@ -53,9 +54,9 @@ export const CLIENTES: CrudConfig = {
 };
 
 export const FICHAS: CrudConfig = {
-  titulo: 'Fichas técnicas', singular: 'ficha técnica', url: '/api/fichas-tecnicas',
+  titulo: 'Fichas técnicas', singular: 'ficha técnica', url: `${API}/fichas-tecnicas`,
   campos: [
-    { chave: 'cliente', rotulo: 'Cliente', tipo: 'select', obrigatorio: true, origem: { url: '/api/clientes', rotulo: 'nome' } },
+    { chave: 'cliente', rotulo: 'Cliente', tipo: 'select', obrigatorio: true, origem: { url: `${API}/clientes`, rotulo: 'nome' } },
     { chave: 'tipo', rotulo: 'Tipo (cabelo, unhas…)', tipo: 'text' },
     { chave: 'porosidade', rotulo: 'Porosidade', tipo: 'select', opcoes: [
       { valor: '', rotulo: '—' }, { valor: 'BAIXA', rotulo: 'Baixa' }, { valor: 'MEDIA', rotulo: 'Média' }, { valor: 'ALTA', rotulo: 'Alta' }] },
@@ -72,7 +73,7 @@ export const FICHAS: CrudConfig = {
 };
 
 export const PROFISSIONAIS: CrudConfig = {
-  titulo: 'Profissionais', singular: 'profissional', url: '/api/profissionais', escritaSomenteAdmin: true,
+  titulo: 'Profissionais', singular: 'profissional', url: `${API}/profissionais`, escritaSomenteAdmin: true,
   campos: [
     { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true },
     { chave: 'especialidade', rotulo: 'Especialidade', tipo: 'text' },
@@ -89,7 +90,7 @@ export const PROFISSIONAIS: CrudConfig = {
 };
 
 export const PRODUTOS: CrudConfig = {
-  titulo: 'Estoque', singular: 'produto', url: '/api/produtos', busca: true, escritaSomenteAdmin: true,
+  titulo: 'Estoque', singular: 'produto', url: `${API}/produtos`, busca: true, escritaSomenteAdmin: true,
   campos: [
     { chave: 'nome', rotulo: 'Produto', tipo: 'text', obrigatorio: true },
     { chave: 'tipo', rotulo: 'Tipo', tipo: 'text' },
@@ -113,7 +114,7 @@ export const PRODUTOS: CrudConfig = {
       if (!(quantidade > 0)) return;
       const c = window.prompt('Custo total da compra em R$ (opcional, deixe vazio para não lançar despesa):');
       const custoTotal = c ? Number(c.replace(',', '.')) : null;
-      http.post(`/api/produtos/${p.id}/entrada`, { quantidade, custoTotal }).subscribe({ next: recarregar, error: erro });
+      http.post(`${API}/produtos/${p.id}/entrada`, { quantidade, custoTotal }).subscribe({ next: recarregar, error: erro });
     },
   }],
 };

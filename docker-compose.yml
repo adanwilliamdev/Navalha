@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: lumina_erp
+      POSTGRES_USER: ${DB_USER:-lumina}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-lumina}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-lumina} -d lumina_erp"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/lumina_erp
+      DB_USER: ${DB_USER:-lumina}
+      DB_PASSWORD: ${DB_PASSWORD:-lumina}
+      LUMINA_JWT_SECRET: ${LUMINA_JWT_SECRET:?defina LUMINA_JWT_SECRET no .env}
+      LUMINA_ADMIN_EMAIL: ${LUMINA_ADMIN_EMAIL:-admin@lumina.com}
+      LUMINA_ADMIN_SENHA: ${LUMINA_ADMIN_SENHA:-admin123}
+      LUMINA_CORS_ORIGINS: ${LUMINA_CORS_ORIGINS:-http://localhost:8081}
+      WHATSAPP_TOKEN: ${WHATSAPP_TOKEN:-}
+      WHATSAPP_PHONE_ID: ${WHATSAPP_PHONE_ID:-}
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata:

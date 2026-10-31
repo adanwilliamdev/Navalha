@@ -2,29 +2,56 @@
 
 ERP full stack para salões de beleza, cabeleireiras, manicures e nail designers.
 
-## Stack
-- **API:** Java 17 + Spring Boot 3.3.5, Spring Security + JWT (stateless), Spring Data JPA, PostgreSQL, Flyway
-- **Frontend:** Angular 19 (standalone components, signals, rotas lazy) em `frontend/`
+## Estrutura
+
+```
+lumina-erp/
+├── backend/             API REST (Java 17, Spring Boot 3.3, JPA, Flyway, JWT)
+│   ├── pom.xml
+│   ├── Dockerfile
+│   └── src/
+├── frontend/            SPA Angular 19 (standalone, signals, rotas lazy)
+│   ├── package.json
+│   ├── Dockerfile + nginx.conf
+│   └── src/ (app/core, app/shared, app/pages, environments/)
+├── docker-compose.yml   banco + backend + frontend
+└── .env.example
+```
+
+Backend e frontend são projetos independentes: cada um tem seu build, `.gitignore` e Dockerfile.
+O único contrato entre eles é a API HTTP em `/api`.
 
 ## Como executar
 
-### 1. Backend
+### Opção A — Docker (tudo de uma vez)
 ```bash
-# crie o banco
-psql -c "CREATE DATABASE lumina_erp;"      # usuário/senha padrão: lumina / lumina
-mvn spring-boot:run                         # ou mvnw.cmd spring-boot:run
+cp .env.example .env      # ajuste as senhas e o segredo JWT
+docker compose up --build
+# app em http://localhost:8081  (nginx serve o Angular e repassa /api para o backend)
 ```
-Variáveis úteis: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `LUMINA_JWT_SECRET`, `LUMINA_ADMIN_EMAIL`, `LUMINA_ADMIN_SENHA`,
-`LUMINA_CORS_ORIGINS`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`.
 
+### Opção B — desenvolvimento local
+
+**Backend** (`http://localhost:8080`)
+```bash
+psql -c "CREATE DATABASE lumina_erp;"      # usuário/senha padrão: lumina / lumina
+cd backend
+mvn spring-boot:run
+```
+Variáveis: `DB_URL`, `DB_USER`, `DB_PASSWORD`, `LUMINA_JWT_SECRET`, `LUMINA_ADMIN_EMAIL`, `LUMINA_ADMIN_SENHA`,
+`LUMINA_CORS_ORIGINS`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`.
 Na primeira execução é criada a administradora **admin@lumina.com / admin123** (troque a senha e o segredo JWT em produção).
 
-### 2. Frontend
+**Frontend** (`http://localhost:4200`)
 ```bash
 cd frontend
 npm install
-npm start          # http://localhost:4200 (proxy de /api -> localhost:8080)
+npm start          # proxy de /api -> localhost:8080
 ```
+
+### Frontend e API em domínios diferentes
+Altere `apiUrl` em `frontend/src/environments/environment.production.ts` (ex.: `https://api.seudominio.com/api`)
+e inclua a origem do frontend em `LUMINA_CORS_ORIGINS` no backend.
 
 ## O que existe
 | Módulo | API | Tela |

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/auth.service';
 import { mensagemErro } from '../../core/erro';
 import { Produto, Servico } from '../../core/models';
+import { API } from '../../core/api';
 
 interface FormServico {
   id?: number; nome: string; categoria: string; duracaoMinutos: number | null; preco: number | null; ativo: boolean;
@@ -88,11 +89,11 @@ export class ServicosComponent implements OnInit {
 
   ngOnInit() {
     this.carregar();
-    this.http.get<Produto[]>('/api/produtos').subscribe(l => this.produtos.set(l));
+    this.http.get<Produto[]>(`${API}/produtos`).subscribe(l => this.produtos.set(l));
   }
 
   carregar() {
-    this.http.get<Servico[]>('/api/servicos').subscribe({
+    this.http.get<Servico[]>(`${API}/servicos`).subscribe({
       next: l => this.itens.set(l),
       error: e => this.erro.set(mensagemErro(e)),
     });
@@ -124,7 +125,7 @@ export class ServicosComponent implements OnInit {
     };
     this.salvando.set(true);
     this.erro.set('');
-    const req = f.id ? this.http.put(`/api/servicos/${f.id}`, corpo) : this.http.post('/api/servicos', corpo);
+    const req = f.id ? this.http.put(`${API}/servicos/${f.id}`, corpo) : this.http.post(`${API}/servicos`, corpo);
     req.subscribe({
       next: () => { this.salvando.set(false); this.form.set(null); this.carregar(); },
       error: e => { this.salvando.set(false); this.erro.set(mensagemErro(e)); },
@@ -133,7 +134,7 @@ export class ServicosComponent implements OnInit {
 
   excluir(s: Servico) {
     if (!window.confirm(`Excluir o serviço "${s.nome}"?`)) return;
-    this.http.delete(`/api/servicos/${s.id}`).subscribe({
+    this.http.delete(`${API}/servicos/${s.id}`).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),
     });

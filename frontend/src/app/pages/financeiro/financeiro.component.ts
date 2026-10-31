@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { mensagemErro } from '../../core/erro';
 import { ComissaoResumo, Lancamento, ResumoFinanceiro } from '../../core/models';
+import { API } from '../../core/api';
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -104,9 +105,9 @@ export class FinanceiroComponent implements OnInit {
   carregar() {
     const params = this.params();
     const falha = (e: unknown) => this.erro.set(mensagemErro(e));
-    this.http.get<ResumoFinanceiro>('/api/financeiro/resumo', { params }).subscribe({ next: r => this.resumo.set(r), error: falha });
-    this.http.get<ComissaoResumo[]>('/api/financeiro/comissoes', { params }).subscribe({ next: r => this.comissoes.set(r), error: falha });
-    this.http.get<Lancamento[]>('/api/financeiro/lancamentos', { params }).subscribe({ next: r => this.lancamentos.set(r), error: falha });
+    this.http.get<ResumoFinanceiro>(`${API}/financeiro/resumo`, { params }).subscribe({ next: r => this.resumo.set(r), error: falha });
+    this.http.get<ComissaoResumo[]>(`${API}/financeiro/comissoes`, { params }).subscribe({ next: r => this.comissoes.set(r), error: falha });
+    this.http.get<Lancamento[]>(`${API}/financeiro/lancamentos`, { params }).subscribe({ next: r => this.lancamentos.set(r), error: falha });
   }
 
   novo() { this.form.set({ tipo: 'DESPESA', categoria: 'OUTROS', descricao: '', valor: null, data: iso(new Date()) }); }
@@ -115,7 +116,7 @@ export class FinanceiroComponent implements OnInit {
     const f = this.form();
     if (!f) return;
     this.erro.set('');
-    this.http.post('/api/financeiro/lancamentos', f).subscribe({
+    this.http.post(`${API}/financeiro/lancamentos`, f).subscribe({
       next: () => { this.form.set(null); this.carregar(); },
       error: e => this.erro.set(mensagemErro(e)),
     });
@@ -123,7 +124,7 @@ export class FinanceiroComponent implements OnInit {
 
   excluir(l: Lancamento) {
     if (!window.confirm('Excluir este lançamento?')) return;
-    this.http.delete(`/api/financeiro/lancamentos/${l.id}`).subscribe({
+    this.http.delete(`${API}/financeiro/lancamentos/${l.id}`).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),
     });

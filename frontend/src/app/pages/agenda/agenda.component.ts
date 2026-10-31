@@ -4,6 +4,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { mensagemErro } from '../../core/erro';
 import { Agendamento, AgendamentoRequest, Cliente, Profissional, Servico, StatusAgendamento } from '../../core/models';
+import { API } from '../../core/api';
 
 function hoje(): string {
   const d = new Date();
@@ -103,16 +104,16 @@ export class AgendaComponent implements OnInit {
   salvando = signal(false);
 
   ngOnInit() {
-    this.http.get<Cliente[]>('/api/clientes').subscribe(l => this.clientes.set(l.filter(c => c.ativo !== false)));
-    this.http.get<Profissional[]>('/api/profissionais').subscribe(l => this.profissionais.set(l.filter(p => p.ativo !== false)));
-    this.http.get<Servico[]>('/api/servicos').subscribe(l => this.servicos.set(l.filter(s => s.ativo !== false)));
+    this.http.get<Cliente[]>(`${API}/clientes`).subscribe(l => this.clientes.set(l.filter(c => c.ativo !== false)));
+    this.http.get<Profissional[]>(`${API}/profissionais`).subscribe(l => this.profissionais.set(l.filter(p => p.ativo !== false)));
+    this.http.get<Servico[]>(`${API}/servicos`).subscribe(l => this.servicos.set(l.filter(s => s.ativo !== false)));
     this.carregar();
   }
 
   carregar() {
     let params = new HttpParams().set('de', this.data).set('ate', this.data);
     if (this.filtroProfissional) params = params.set('profissionalId', this.filtroProfissional);
-    this.http.get<Agendamento[]>('/api/agendamentos', { params }).subscribe({
+    this.http.get<Agendamento[]>(`${API}/agendamentos`, { params }).subscribe({
       next: l => this.agendamentos.set(l),
       error: e => this.erro.set(mensagemErro(e)),
     });
@@ -136,7 +137,7 @@ export class AgendaComponent implements OnInit {
     const corpo: AgendamentoRequest = { ...f, clienteId: f.clienteId, profissionalId: f.profissionalId, servicoId: f.servicoId };
     this.salvando.set(true);
     this.erro.set('');
-    this.http.post('/api/agendamentos', corpo).subscribe({
+    this.http.post(`${API}/agendamentos`, corpo).subscribe({
       next: () => { this.salvando.set(false); this.data = f.inicio.slice(0, 10); this.form.set(null); this.carregar(); },
       error: e => { this.salvando.set(false); this.erro.set(mensagemErro(e)); },
     });
@@ -145,7 +146,7 @@ export class AgendaComponent implements OnInit {
   status(a: Agendamento, status: StatusAgendamento) {
     if (status === 'CANCELADO' && !window.confirm('Cancelar este agendamento?')) return;
     this.erro.set('');
-    this.http.patch(`/api/agendamentos/${a.id}/status`, { status }).subscribe({
+    this.http.patch(`${API}/agendamentos/${a.id}/status`, { status }).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),
     });
