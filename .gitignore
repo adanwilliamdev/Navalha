@@ -1,5 +1,6 @@
 target/
-uploads/
-google-credentials.json
 .idea/
 *.iml
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/

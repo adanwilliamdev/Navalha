@@ -1,6 +1,7 @@
 package com.lumina.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -8,19 +9,31 @@ import java.time.LocalDate;
 @Entity
 @Table(name = "lancamentos")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Lancamento {
-    public static final String RECEITA = "RECEITA";
-    public static final String DESPESA = "DESPESA";
-
+public class Lancamento implements Identificavel {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String tipo;
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    private Tipo tipo;
+
+    /** SERVICO, COMISSAO, COMPRA_ESTOQUE, OUTROS */
+    @NotBlank
     private String categoria;
+
+    @NotBlank
     private String descricao;
+
+    @NotNull @DecimalMin(value = "0", inclusive = false)
     private BigDecimal valor;
-    private LocalDate dataLancamento;
+
+    @NotNull
+    private LocalDate data;
+
+    private Long agendamentoId;
 
     @ManyToOne
-    private Agendamento agendamento;
+    private Profissional profissional;
+
+    public enum Tipo { RECEITA, DESPESA }
 }

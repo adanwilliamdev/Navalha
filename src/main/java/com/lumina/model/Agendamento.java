@@ -2,18 +2,12 @@ package com.lumina.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "agendamentos")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Agendamento {
-    public static final String AGENDADO = "AGENDADO";
-    public static final String CONFIRMADO = "CONFIRMADO";
-    public static final String CONCLUIDO = "CONCLUIDO";
-    public static final String CANCELADO = "CANCELADO";
-
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -28,19 +22,18 @@ public class Agendamento {
 
     private LocalDateTime dataHoraInicio;
     private LocalDateTime dataHoraFim;
-    private String status;
-    private String googleEventId;
 
-    /** Encaixe: permite sobrepor outro atendimento da mesma profissional. */
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private Status status = Status.AGENDADO;
+
+    /** Permite atendimento simultâneo com outro já marcado para o mesmo profissional. */
     @Builder.Default
     private Boolean encaixe = false;
 
-    private BigDecimal valorCobrado;
-    private BigDecimal comissaoValor;
-
-    @Column(columnDefinition = "TEXT")
-    private String observacoes;
-
     @Builder.Default
     private Boolean lembreteEnviado = false;
+    private String googleEventId;
+
+    public enum Status { AGENDADO, CONFIRMADO, CONCLUIDO, CANCELADO, FALTOU }
 }

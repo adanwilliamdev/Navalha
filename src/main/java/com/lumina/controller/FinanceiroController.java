@@ -1,68 +1,58 @@
 package com.lumina.controller;
 
+import com.lumina.dto.ComissaoResumo;
+import com.lumina.dto.ResumoFinanceiro;
 import com.lumina.model.Lancamento;
 import com.lumina.repository.LancamentoRepository;
-import com.lumina.service.FinanceiroService;
-import lombok.RequiredArgsConstructor;
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.YearMonth;
+import java.util.List;
 
-@Controller
-@RequestMapping("/financeiro")
-@RequiredArgsConstructor
+/** Acesso restrito à ADMINISTRADORA (ver SecurityConfig). */
+@RestController
+@RequestMapping("/api/financeiro")
 public class FinanceiroController {
 
-    private final FinanceiroService service;
     private final LancamentoRepository lancamentos;
 
-    @GetMapping
-    public String resumo(@RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM") YearMonth mes,
-                         Model model) {
-        YearMonth m = mes != null ? mes : YearMonth.now();
-        model.addAttribute("mes", m);
-        model.addAttribute("anterior", m.minusMonths(1));
-        model.addAttribute("proximo", m.plusMonths(1));
-        model.addAttribute("resumo", service.resumo(m));
-        model.addAttribute("hoje", LocalDate.now());
-        return "financeiro/resumo";
+    public FinanceiroController(LancamentoRepository lancamentos) {
+        this.lancamentos = lancamentos;
+    }
+
+    @GetMapping("/lancamentos")
+    public List<Lancamento> listar(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
+                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
+        return lancamentos.findByDataBetweenOrderByDataDescIdDesc(de, ate);
     }
 
     @PostMapping("/lancamentos")
-    public String novo(@RequestParam String tipo, @RequestParam(required = false) String categoria,
-                       @RequestParam String descricao, @RequestParam BigDecimal valor,
-                       @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
-                       RedirectAttributes ra) {
-        if (valor == null || valor.signum() <= 0 || descricao.isBlank()) {
-            ra.addFlashAttribute("erro", "Informe descricao e um valor maior que zero.");
-        } else {
-            lancamentos.save(Lancamento.builder()
-                    .tipo(Lancamento.RECEITA.equals(tipo) ? Lancamento.RECEITA : Lancamento.DESPESA)
-                    .categoria(categoria)
-                    .descricao(descricao.trim())
-                    .valor(valor)
-                    .dataLancamento(data)
-                    .build());
-            ra.addFlashAttribute("sucesso", "Lancamento registrado.");
-        }
-        return "redirect:/financeiro?mes=" + YearMonth.from(data);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Lancamento criar(@Valid @RequestBody Lancamento lancamento) {
+        lancamento.setId(null);
+        return lancamentos.save(lancamento);
     }
 
-    @PostMapping("/lancamentos/{id}/excluir")
-    public String excluir(@PathVariable Long id, RedirectAttributes ra) {
-        var l = lancamentos.findById(id).orElseThrow();
-        if (l.getAgendamento() != null) {
-            ra.addFlashAttribute("erro", "Receitas de atendimentos nao podem ser excluidas.");
-            return "redirect:/financeiro?mes=" + YearMonth.from(l.getDataLancamento());
-        }
-        lancamentos.delete(l);
-        ra.addFlashAttribute("sucesso", "Lancamento excluido.");
-        return "redirect:/financeiro?mes=" + YearMonth.from(l.getDataLancamento());
+    @DeleteMapping("/lancamentos/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remover(@PathVariable Long id) {
+        lancamentos.deleteById(id);
+    }
+
+    @GetMapping("/resumo")
+    public ResumoFinanceiro resumo(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
+                                   @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
+        BigDecimal receitas = lancamentos.somar(Lancamento.Tipo.RECEITA, de, ate);
+        BigDecimal despesas = lancamentos.somar(Lancamento.Tipo.DESPESA, de, ate);
+        return new ResumoFinanceiro(receitas, despesas, receitas.subtract(despesas));
+    }
+
+    @GetMapping("/comissoes")
+    public List<ComissaoResumo> comissoes(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate de,
+                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ate) {
+        return lancamentos.comissoesPorProfissional(de, ate);
     }
 }

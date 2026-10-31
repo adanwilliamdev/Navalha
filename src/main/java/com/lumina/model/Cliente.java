@@ -1,24 +1,23 @@
 package com.lumina.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Entity
 @Table(name = "clientes")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Cliente {
+public class Cliente implements Identificavel {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Informe o nome")
+    @NotBlank(message = "Nome é obrigatório")
     private String nome;
     private String telefone;
-
-    @Email(message = "E-mail invalido")
     private String email;
 
+    @JsonIgnore
     @OneToOne
     @JoinColumn(name = "usuario_id")
     private Usuario usuario;

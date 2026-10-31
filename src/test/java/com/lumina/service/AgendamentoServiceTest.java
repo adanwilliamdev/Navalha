@@ -1,0 +1,66 @@
+package com.lumina.service;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+import com.lumina.dto.AgendamentoRequest;
+import com.lumina.exception.NegocioException;
+import com.lumina.integration.google.GoogleCalendarService;
+import com.lumina.model.*;
+import com.lumina.repository.*;
+import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Optional;
+
+class AgendamentoServiceTest {
+
+    private final AgendamentoRepository agendamentos = mock(AgendamentoRepository.class);
+    private final ClienteRepository clientes = mock(ClienteRepository.class);
+    private final ProfissionalRepository profissionais = mock(ProfissionalRepository.class);
+    private final ServicoRepository servicos = mock(ServicoRepository.class);
+    private final ProdutoRepository produtos = mock(ProdutoRepository.class);
+    private final LancamentoRepository lancamentos = mock(LancamentoRepository.class);
+
+    private final AgendamentoService service = new AgendamentoService(agendamentos, clientes, profissionais,
+            servicos, produtos, lancamentos, mock(GoogleCalendarService.class));
+
+    private AgendamentoRequest prepararCenario(boolean encaixe, long conflitos) {
+        when(clientes.findById(1L)).thenReturn(Optional.of(Cliente.builder().id(1L).nome("Ana").build()));
+        when(profissionais.findById(2L)).thenReturn(Optional.of(
+                Profissional.builder().id(2L).nome("Bia").comissaoPadrao(BigDecimal.valueOf(40)).build()));
+        when(servicos.findById(3L)).thenReturn(Optional.of(
+                Servico.builder().id(3L).nome("Manicure").duracaoMinutos(60).preco(BigDecimal.valueOf(50)).build()));
+        when(agendamentos.contarConflitos(anyLong(), any(), any(), any(), anyLong())).thenReturn(conflitos);
+        when(agendamentos.save(any())).thenAnswer(i -> i.getArgument(0));
+        return new AgendamentoRequest(1L, 2L, 3L, LocalDateTime.of(2026, 11, 2, 10, 0), encaixe);
+    }
+
+    @Test
+    void bloqueiaConflitoDeHorario() {
+        AgendamentoRequest req = prepararCenario(false, 1);
+        assertThrows(NegocioException.class, () -> service.criar(req));
+    }
+
+    @Test
+    void permiteEncaixeSimultaneo() {
+        AgendamentoRequest req = prepararCenario(true, 1);
+        Agendamento a = service.criar(req);
+        assertEquals(LocalDateTime.of(2026, 11, 2, 11, 0), a.getDataHoraFim());
+        assertTrue(a.getEncaixe());
+    }
+
+    @Test
+    void concluirGeraReceitaEComissao() {
+        prepararCenario(false, 0);
+        Agendamento a = service.criar(new AgendamentoRequest(1L, 2L, 3L, LocalDateTime.of(2026, 11, 2, 10, 0), false));
+        a.setId(9L);
+        when(agendamentos.findById(9L)).thenReturn(Optional.of(a));
+
+        service.mudarStatus(9L, Agendamento.Status.CONCLUIDO);
+
+        verify(lancamentos, times(2)).save(any(Lancamento.class)); // receita + comissão (R$ 20,00)
+        assertThrows(NegocioException.class, () -> service.mudarStatus(9L, Agendamento.Status.CANCELADO));
+    }
+}

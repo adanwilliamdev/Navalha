@@ -1,17 +1,18 @@
 package com.lumina.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Entity
 @Table(name = "fichas_tecnicas")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class FichaTecnica {
+public class FichaTecnica implements Identificavel {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(optional = false)
-    @JoinColumn(name = "cliente_id", unique = true)
+    @NotNull(message = "Cliente é obrigatório")
+    @ManyToOne(optional = false)
     private Cliente cliente;
 
     private String tipo;

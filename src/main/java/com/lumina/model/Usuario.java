@@ -1,8 +1,8 @@
 package com.lumina.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -14,18 +14,16 @@ public class Usuario {
 
     private String nome;
     private String email;
+
+    @JsonIgnore
     private String senha;
     private String telefone;
 
-    @Builder.Default
-    private Boolean ativo = true;
-
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "usuario_perfis", joinColumns = @JoinColumn(name = "usuario_id"))
-    @Column(name = "perfis")
+    @Column(name = "perfil")
     @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private Set<Perfil> perfis = new HashSet<>();
+    private Set<Perfil> perfis;
 
     public enum Perfil { ADMINISTRADORA, PROFISSIONAL, CLIENTE }
 }

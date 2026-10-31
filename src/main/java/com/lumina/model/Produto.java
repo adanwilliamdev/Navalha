@@ -1,24 +1,31 @@
 package com.lumina.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "produtos")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
-public class Produto {
+public class Produto implements Identificavel {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Informe o nome")
+    @NotBlank(message = "Nome é obrigatório")
     private String nome;
     private String tipo;
 
+    @NotNull @DecimalMin("0")
     @Builder.Default
     private BigDecimal quantidadeEstoque = BigDecimal.ZERO;
     private String unidade;
-    private BigDecimal custoUnitario;
-    private BigDecimal estoqueMinimo;
+
+    @NotNull @DecimalMin("0")
+    @Builder.Default
+    private BigDecimal custoUnitario = BigDecimal.ZERO;
+
+    @NotNull @DecimalMin("0")
+    @Builder.Default
+    private BigDecimal estoqueMinimo = BigDecimal.ZERO;
 }

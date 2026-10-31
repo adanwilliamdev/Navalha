@@ -1,133 +1,167 @@
 package com.lumina.service;
 
-import com.lumina.dto.AgendamentoForm;
+import com.lumina.dto.AgendamentoRequest;
+import com.lumina.exception.NegocioException;
+import com.lumina.exception.RecursoNaoEncontradoException;
 import com.lumina.integration.google.GoogleCalendarService;
 import com.lumina.model.*;
+import com.lumina.model.Agendamento.Status;
 import com.lumina.repository.*;
-import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 @Service
-@RequiredArgsConstructor
 public class AgendamentoService {
+
+    private static final Set<Status> INATIVOS = Set.of(Status.CANCELADO, Status.FALTOU);
 
     private final AgendamentoRepository agendamentos;
     private final ClienteRepository clientes;
     private final ProfissionalRepository profissionais;
     private final ServicoRepository servicos;
-    private final ServicoInsumoRepository insumos;
     private final ProdutoRepository produtos;
     private final LancamentoRepository lancamentos;
-    private final GoogleCalendarService google;
+    private final GoogleCalendarService calendar;
+
+    public AgendamentoService(AgendamentoRepository agendamentos, ClienteRepository clientes,
+                              ProfissionalRepository profissionais, ServicoRepository servicos,
+                              ProdutoRepository produtos, LancamentoRepository lancamentos,
+                              GoogleCalendarService calendar) {
+        this.agendamentos = agendamentos;
+        this.clientes = clientes;
+        this.profissionais = profissionais;
+        this.servicos = servicos;
+        this.produtos = produtos;
+        this.lancamentos = lancamentos;
+        this.calendar = calendar;
+    }
 
     @Transactional(readOnly = true)
-    public List<Agendamento> listarDoDia(LocalDate dia) {
-        return agendamentos.findByDataHoraInicioBetweenOrderByDataHoraInicio(
-                dia.atStartOfDay(), dia.plusDays(1).atStartOfDay().minusNanos(1));
+    public List<Agendamento> listar(LocalDate de, LocalDate ate, Long profissionalId) {
+        List<Agendamento> lista = agendamentos.findByDataHoraInicioBetweenOrderByDataHoraInicio(
+                de.atStartOfDay(), ate.plusDays(1).atStartOfDay());
+        if (profissionalId == null) return lista;
+        return lista.stream().filter(a -> a.getProfissional().getId().equals(profissionalId)).toList();
     }
 
     @Transactional
-    public Agendamento criar(AgendamentoForm f) {
-        Cliente cliente = clientes.findById(f.getClienteId())
-                .orElseThrow(() -> new RegraNegocioException("Cliente nao encontrada."));
-        Profissional prof = profissionais.findById(f.getProfissionalId())
-                .orElseThrow(() -> new RegraNegocioException("Profissional nao encontrada."));
-        Servico servico = servicos.findById(f.getServicoId())
-                .orElseThrow(() -> new RegraNegocioException("Servico nao encontrado."));
-
-        LocalDateTime inicio = f.getDataHoraInicio();
-        LocalDateTime fim = inicio.plusMinutes(servico.getDuracaoMinutos());
-
-        if (!f.isEncaixe() && agendamentos.contarConflitos(prof.getId(), inicio, fim, -1L) > 0) {
-            throw new RegraNegocioException("A profissional ja tem atendimento nesse horario. "
-                    + "Escolha outro horario ou marque como encaixe.");
-        }
-
-        Agendamento ag = Agendamento.builder()
-                .cliente(cliente).profissional(prof).servico(servico)
-                .dataHoraInicio(inicio).dataHoraFim(fim)
-                .status(Agendamento.AGENDADO)
-                .encaixe(f.isEncaixe())
-                .valorCobrado(f.getValorCobrado() != null ? f.getValorCobrado() : servico.getPreco())
-                .observacoes(f.getObservacoes())
-                .build();
-        ag = agendamentos.save(ag);
-
-        String eventId = google.criarEvento(prof.getGoogleCalendarId(),
-                servico.getNome() + " - " + cliente.getNome(),
-                "Agendado pelo Lumina ERP", inicio, fim);
-        if (eventId != null) {
-            ag.setGoogleEventId(eventId);
-        }
-        return ag;
+    public Agendamento criar(AgendamentoRequest req) {
+        Agendamento a = new Agendamento();
+        preencher(a, req);
+        Agendamento salvo = agendamentos.save(a);
+        sincronizarCalendar(salvo);
+        return salvo;
     }
 
     @Transactional
-    public void confirmar(Long id) {
+    public Agendamento atualizar(Long id, AgendamentoRequest req) {
         Agendamento a = buscar(id);
-        if (!Agendamento.AGENDADO.equals(a.getStatus())) {
-            throw new RegraNegocioException("So e possivel confirmar agendamentos com status AGENDADO.");
+        if (a.getStatus() == Status.CONCLUIDO) {
+            throw new NegocioException("Atendimento concluído não pode ser alterado.");
         }
-        a.setStatus(Agendamento.CONFIRMADO);
+        preencher(a, req);
+        return agendamentos.save(a);
     }
 
     @Transactional
-    public void cancelar(Long id) {
+    public Agendamento mudarStatus(Long id, Status novo) {
         Agendamento a = buscar(id);
-        if (Agendamento.CONCLUIDO.equals(a.getStatus())) {
-            throw new RegraNegocioException("Atendimento ja concluido nao pode ser cancelado.");
+        if (a.getStatus() == Status.CONCLUIDO && novo != Status.CONCLUIDO) {
+            throw new NegocioException("Atendimento concluído não pode mudar de status.");
         }
-        if (Agendamento.CANCELADO.equals(a.getStatus())) {
-            return;
+        if (a.getStatus() != Status.CONCLUIDO && novo == Status.CONCLUIDO) {
+            concluir(a);
         }
-        a.setStatus(Agendamento.CANCELADO);
-        google.removerEvento(a.getProfissional().getGoogleCalendarId(), a.getGoogleEventId());
-        a.setGoogleEventId(null);
+        a.setStatus(novo);
+        return agendamentos.save(a);
     }
 
-    /** Conclui o atendimento: baixa os insumos, lanca a receita e calcula a comissao. */
     @Transactional
-    public void concluir(Long id) {
+    public void remover(Long id) {
         Agendamento a = buscar(id);
-        if (Agendamento.CONCLUIDO.equals(a.getStatus())) {
-            return;
+        if (a.getStatus() == Status.CONCLUIDO) {
+            throw new NegocioException("Atendimento concluído não pode ser excluído.");
         }
-        if (Agendamento.CANCELADO.equals(a.getStatus())) {
-            throw new RegraNegocioException("Agendamento cancelado nao pode ser concluido.");
-        }
-
-        for (ServicoInsumo insumo : insumos.findByServicoId(a.getServico().getId())) {
-            Produto p = insumo.getProduto();
-            BigDecimal atual = p.getQuantidadeEstoque() != null ? p.getQuantidadeEstoque() : BigDecimal.ZERO;
-            p.setQuantidadeEstoque(atual.subtract(insumo.getQuantidade()).max(BigDecimal.ZERO));
-            produtos.save(p);
-        }
-
-        BigDecimal valor = a.getValorCobrado() != null ? a.getValorCobrado() : a.getServico().getPreco();
-        BigDecimal pct = a.getProfissional().getComissaoPadrao() != null
-                ? a.getProfissional().getComissaoPadrao() : BigDecimal.ZERO;
-        a.setComissaoValor(valor.multiply(pct).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP));
-        a.setStatus(Agendamento.CONCLUIDO);
-
-        lancamentos.save(Lancamento.builder()
-                .tipo(Lancamento.RECEITA)
-                .categoria("Atendimento")
-                .descricao(a.getServico().getNome() + " - " + a.getCliente().getNome())
-                .valor(valor)
-                .dataLancamento(LocalDate.now())
-                .agendamento(a)
-                .build());
+        agendamentos.delete(a);
     }
 
     private Agendamento buscar(Long id) {
-        return agendamentos.findById(id)
-                .orElseThrow(() -> new RegraNegocioException("Agendamento nao encontrado."));
+        return agendamentos.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento", id));
+    }
+
+    private void preencher(Agendamento a, AgendamentoRequest req) {
+        Cliente cliente = clientes.findById(req.clienteId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente", req.clienteId()));
+        Profissional prof = profissionais.findById(req.profissionalId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Profissional", req.profissionalId()));
+        Servico servico = servicos.findById(req.servicoId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Serviço", req.servicoId()));
+
+        LocalDateTime inicio = req.inicio();
+        LocalDateTime fim = inicio.plusMinutes(servico.getDuracaoMinutos());
+        boolean encaixe = Boolean.TRUE.equals(req.encaixe());
+
+        if (!encaixe) {
+            long conflitos = agendamentos.contarConflitos(prof.getId(), inicio, fim, INATIVOS,
+                    a.getId() == null ? -1L : a.getId());
+            if (conflitos > 0) {
+                throw new NegocioException(
+                        "A profissional já tem atendimento nesse horário. Marque como encaixe para permitir simultâneo.",
+                        HttpStatus.CONFLICT);
+            }
+        }
+        a.setCliente(cliente);
+        a.setProfissional(prof);
+        a.setServico(servico);
+        a.setDataHoraInicio(inicio);
+        a.setDataHoraFim(fim);
+        a.setEncaixe(encaixe);
+        a.setLembreteEnviado(false);
+    }
+
+    /** Baixa de estoque dos insumos + receita do serviço + comissão da profissional. */
+    private void concluir(Agendamento a) {
+        Servico servico = a.getServico();
+        for (ServicoInsumo insumo : servico.getInsumos()) {
+            Produto p = produtos.findById(insumo.getProduto().getId())
+                    .orElseThrow(() -> new RecursoNaoEncontradoException("Produto", insumo.getProduto().getId()));
+            BigDecimal restante = p.getQuantidadeEstoque().subtract(insumo.getQuantidade());
+            if (restante.signum() < 0) {
+                throw new NegocioException("Estoque insuficiente de " + p.getNome() + ".");
+            }
+            p.setQuantidadeEstoque(restante);
+            produtos.save(p);
+        }
+        LocalDate hoje = LocalDate.now();
+        String descricao = servico.getNome() + " - " + a.getCliente().getNome();
+        lancamentos.save(Lancamento.builder()
+                .tipo(Lancamento.Tipo.RECEITA).categoria("SERVICO").descricao(descricao)
+                .valor(servico.getPreco()).data(hoje).agendamentoId(a.getId())
+                .profissional(a.getProfissional()).build());
+
+        BigDecimal comissao = servico.getPreco()
+                .multiply(a.getProfissional().getComissaoPadrao())
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        if (comissao.signum() > 0) {
+            lancamentos.save(Lancamento.builder()
+                    .tipo(Lancamento.Tipo.DESPESA).categoria("COMISSAO")
+                    .descricao("Comissão: " + descricao).valor(comissao).data(hoje)
+                    .agendamentoId(a.getId()).profissional(a.getProfissional()).build());
+        }
+    }
+
+    private void sincronizarCalendar(Agendamento a) {
+        String calendarId = a.getProfissional().getGoogleCalendarId();
+        if (calendarId == null || calendarId.isBlank()) return;
+        String titulo = a.getServico().getNome() + " - " + a.getCliente().getNome();
+        a.setGoogleEventId(calendar.criarEvento(calendarId, titulo,
+                a.getDataHoraInicio().toString(), a.getDataHoraFim().toString()));
     }
 }
