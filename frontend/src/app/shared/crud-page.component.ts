@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../core/auth.service';
 import { mensagemErro } from '../core/erro';
 import { Campo, CrudConfig } from './crud-configs';
+import { IconeComponent } from './icone.component';
 
 type Opcao = { valor: string | number; rotulo: string };
 
@@ -12,48 +13,58 @@ type Opcao = { valor: string | number; rotulo: string };
 @Component({
   selector: 'app-crud-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, IconeComponent],
   template: `
-    <div class="linha" style="margin-bottom:1rem">
-      <h1 style="margin:0">{{ cfg.titulo }}</h1>
-      <span class="espaco"></span>
-      @if (cfg.busca) {
-        <input style="width:220px" placeholder="Buscar…" [(ngModel)]="busca" (ngModelChange)="carregar()">
-      }
-      @if (podeEscrever()) { <button class="primario" (click)="novo()">+ Novo {{ cfg.singular }}</button> }
-    </div>
+    <header class="topo">
+      <div>
+        <h1>{{ cfg.titulo }}</h1>
+        <p class="sub">{{ itens().length }} {{ itens().length === 1 ? 'registro' : 'registros' }}</p>
+      </div>
+      <div class="acoes">
+        @if (cfg.busca) {
+          <label class="busca">
+            <app-icone nome="busca" />
+            <input placeholder="Buscar por nome" aria-label="Buscar" [(ngModel)]="busca" (ngModelChange)="carregar()">
+          </label>
+        }
+        @if (podeEscrever()) {
+          <button class="primario" (click)="novo()"><app-icone nome="mais" /> Novo {{ cfg.singular }}</button>
+        }
+      </div>
+    </header>
 
-    @if (erro()) { <div class="erro">{{ erro() }}</div> }
+    @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
 
     @if (form(); as f) {
-      <form class="card" style="margin-bottom:1rem" (ngSubmit)="salvar()">
+      <form class="card" (ngSubmit)="salvar()">
         <h2>{{ editandoId() ? 'Editar' : 'Novo' }} {{ cfg.singular }}</h2>
         <div class="form-grid">
           @for (c of cfg.campos; track c.chave) {
             <div class="campo" [style.grid-column]="c.tipo === 'textarea' ? '1 / -1' : null">
-              <label [for]="c.chave">{{ c.rotulo }}{{ c.obrigatorio ? ' *' : '' }}</label>
-              @switch (c.tipo) {
-                @case ('textarea') {
-                  <textarea [id]="c.chave" [name]="c.chave" rows="3" [(ngModel)]="f[c.chave]"></textarea>
-                }
-                @case ('checkbox') {
-                  <input type="checkbox" [id]="c.chave" [name]="c.chave" [(ngModel)]="f[c.chave]">
-                }
-                @case ('select') {
-                  <select [id]="c.chave" [name]="c.chave" [(ngModel)]="f[c.chave]" [required]="!!c.obrigatorio">
-                    <option [ngValue]="null">Selecione…</option>
-                    @for (o of opcoesDe(c); track o.valor) { <option [ngValue]="o.valor">{{ o.rotulo }}</option> }
-                  </select>
-                }
-                @default {
-                  <input [type]="c.tipo" [id]="c.chave" [name]="c.chave" [attr.step]="c.passo ?? null"
-                         [(ngModel)]="f[c.chave]" [required]="!!c.obrigatorio">
+              @if (c.tipo === 'checkbox') {
+                <label [for]="c.chave"><input type="checkbox" [id]="c.chave" [name]="c.chave" [(ngModel)]="f[c.chave]"> {{ c.rotulo }}</label>
+              } @else {
+                <label [for]="c.chave">{{ c.rotulo }}{{ c.obrigatorio ? ' *' : '' }}</label>
+                @switch (c.tipo) {
+                  @case ('textarea') {
+                    <textarea [id]="c.chave" [name]="c.chave" rows="3" [(ngModel)]="f[c.chave]"></textarea>
+                  }
+                  @case ('select') {
+                    <select [id]="c.chave" [name]="c.chave" [(ngModel)]="f[c.chave]" [required]="!!c.obrigatorio">
+                      <option [ngValue]="null">Selecione…</option>
+                      @for (o of opcoesDe(c); track o.valor) { <option [ngValue]="o.valor">{{ o.rotulo }}</option> }
+                    </select>
+                  }
+                  @default {
+                    <input [type]="c.tipo" [id]="c.chave" [name]="c.chave" [attr.step]="c.passo ?? null"
+                           [(ngModel)]="f[c.chave]" [required]="!!c.obrigatorio">
+                  }
                 }
               }
             </div>
           }
         </div>
-        <div class="linha">
+        <div class="form-acoes">
           <button class="primario" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar' }}</button>
           <button type="button" (click)="cancelar()">Cancelar</button>
         </div>
@@ -65,14 +76,23 @@ type Opcao = { valor: string | number; rotulo: string };
         <thead>
           <tr>
             @for (col of cfg.colunas; track col.rotulo) { <th>{{ col.rotulo }}</th> }
-            <th></th>
+            <th><span class="so-leitor">Ações</span></th>
           </tr>
         </thead>
         <tbody>
-          @for (item of itens(); track item.id) {
+          @for (item of itens(); track item.id; let n = $index) {
             <tr>
-              @for (col of cfg.colunas; track col.rotulo) { <td>{{ col.valor(item) }}</td> }
-              <td class="linha" style="justify-content:flex-end">
+              @for (col of cfg.colunas; track col.rotulo; let i = $index) {
+                <td>
+                  @if (i === 0) {
+                    <div class="ident">
+                      <span class="inicial" [attr.data-tom]="n % 4">{{ inicial(col.valor(item)) }}</span>
+                      <strong>{{ col.valor(item) }}</strong>
+                    </div>
+                  } @else { {{ col.valor(item) }} }
+                </td>
+              }
+              <td class="acoes-celula">
                 @for (a of cfg.acoes ?? []; track a.rotulo) {
                   @if (podeEscrever()) { <button class="mini" (click)="acao(a, item)">{{ a.rotulo }}</button> }
                 }
@@ -81,12 +101,20 @@ type Opcao = { valor: string | number; rotulo: string };
               </td>
             </tr>
           } @empty {
-            <tr><td [attr.colspan]="cfg.colunas.length + 1" class="suave">Nenhum registro.</td></tr>
+            <tr><td [attr.colspan]="cfg.colunas.length + 1">
+              Nenhum registro por aqui ainda.@if (podeEscrever()) { Use “Novo {{ cfg.singular }}” para começar. }
+            </td></tr>
           }
         </tbody>
       </table>
     </div>
   `,
+  styles: [`
+    .busca { position: relative; display: block; margin: 0; }
+    .busca app-icone { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--lilas-forte); pointer-events: none; }
+    .busca input { padding-left: 2.8rem; min-width: 14rem; border-radius: 999px; }
+    .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  `],
 })
 export class CrudPageComponent implements OnInit {
   private http = inject(HttpClient);
@@ -110,6 +138,8 @@ export class CrudPageComponent implements OnInit {
         })));
     }
   }
+
+  inicial(v: unknown): string { return (String(v ?? '').trim().charAt(0) || '•').toUpperCase(); }
 
   podeEscrever() { return !this.cfg.escritaSomenteAdmin || this.auth.isAdmin(); }
 

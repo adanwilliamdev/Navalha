@@ -6,6 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { mensagemErro } from '../../core/erro';
 import { Produto, Servico } from '../../core/models';
 import { API } from '../../core/api';
+import { IconeComponent } from '../../shared/icone.component';
 
 interface FormServico {
   id?: number; nome: string; categoria: string; duracaoMinutos: number | null; preco: number | null; ativo: boolean;
@@ -15,41 +16,46 @@ interface FormServico {
 @Component({
   selector: 'app-servicos',
   standalone: true,
-  imports: [FormsModule, CurrencyPipe],
+  imports: [FormsModule, CurrencyPipe, IconeComponent],
   template: `
-    <div class="linha" style="margin-bottom:1rem">
-      <h1 style="margin:0">Serviços</h1>
-      <span class="espaco"></span>
-      @if (auth.isAdmin()) { <button class="primario" (click)="novo()">+ Novo serviço</button> }
-    </div>
+    <header class="topo">
+      <div>
+        <h1>Serviços</h1>
+        <p class="sub">{{ itens().length }} {{ itens().length === 1 ? 'serviço cadastrado' : 'serviços cadastrados' }}</p>
+      </div>
+      <div class="acoes">
+        @if (auth.isAdmin()) { <button class="primario" (click)="novo()"><app-icone nome="mais" /> Novo serviço</button> }
+      </div>
+    </header>
 
-    @if (erro()) { <div class="erro">{{ erro() }}</div> }
+    @if (erro()) { <div class="erro" role="alert">{{ erro() }}</div> }
 
     @if (form(); as f) {
-      <form class="card" style="margin-bottom:1rem" (ngSubmit)="salvar()">
+      <form class="card" (ngSubmit)="salvar()">
         <h2>{{ f.id ? 'Editar' : 'Novo' }} serviço</h2>
         <div class="form-grid">
-          <div class="campo"><label>Nome *</label><input name="nome" [(ngModel)]="f.nome" required></div>
-          <div class="campo"><label>Categoria</label><input name="categoria" [(ngModel)]="f.categoria" placeholder="Cabelo, Unhas…"></div>
-          <div class="campo"><label>Duração (min) *</label><input type="number" name="dur" min="5" step="5" [(ngModel)]="f.duracaoMinutos" required></div>
-          <div class="campo"><label>Preço (R$) *</label><input type="number" name="preco" min="0" step="0.01" [(ngModel)]="f.preco" required></div>
+          <div class="campo"><label for="sv-nome">Nome *</label><input id="sv-nome" name="nome" [(ngModel)]="f.nome" required></div>
+          <div class="campo"><label for="sv-cat">Categoria</label><input id="sv-cat" name="categoria" [(ngModel)]="f.categoria" placeholder="Cabelo, unhas…"></div>
+          <div class="campo"><label for="sv-dur">Duração (min) *</label><input id="sv-dur" type="number" name="dur" min="5" step="5" [(ngModel)]="f.duracaoMinutos" required></div>
+          <div class="campo"><label for="sv-preco">Preço (R$) *</label><input id="sv-preco" type="number" name="preco" min="0" step="0.01" [(ngModel)]="f.preco" required></div>
         </div>
-        <div class="campo"><label><input type="checkbox" name="ativo" [(ngModel)]="f.ativo"> Ativo</label></div>
+        <div class="campo"><label for="sv-ativo"><input id="sv-ativo" type="checkbox" name="ativo" [(ngModel)]="f.ativo"> Serviço ativo</label></div>
 
-        <h2>Insumos consumidos (baixa automática no estoque)</h2>
+        <h2>Insumos usados</h2>
+        <p class="suave dica">O estoque baixa sozinho quando o atendimento é concluído.</p>
         @for (i of f.insumos; track $index) {
-          <div class="linha" style="margin-bottom:.5rem">
-            <select [name]="'prod' + $index" style="flex:2" [(ngModel)]="i.produtoId">
+          <div class="insumo">
+            <select [name]="'prod' + $index" aria-label="Produto" [(ngModel)]="i.produtoId">
               <option [ngValue]="null">Produto…</option>
               @for (p of produtos(); track p.id) { <option [ngValue]="p.id">{{ p.nome }} ({{ p.unidade }})</option> }
             </select>
-            <input type="number" [name]="'qtd' + $index" style="flex:1" min="0" step="0.001" placeholder="Qtd" [(ngModel)]="i.quantidade">
+            <input type="number" [name]="'qtd' + $index" aria-label="Quantidade" min="0" step="0.001" placeholder="Qtd" [(ngModel)]="i.quantidade">
             <button type="button" class="mini perigo" (click)="removerInsumo($index)">Remover</button>
           </div>
         }
-        <button type="button" class="mini" (click)="addInsumo()">+ Adicionar insumo</button>
+        <button type="button" class="mini" (click)="addInsumo()"><app-icone nome="mais" /> Adicionar insumo</button>
 
-        <div class="linha" style="margin-top:1rem">
+        <div class="form-acoes" style="margin-top:1.25rem">
           <button class="primario" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Salvar' }}</button>
           <button type="button" (click)="form.set(null); erro.set('')">Cancelar</button>
         </div>
@@ -60,22 +66,28 @@ interface FormServico {
       <table>
         <thead><tr><th>Serviço</th><th>Categoria</th><th>Duração</th><th>Preço</th><th>Insumos</th><th></th></tr></thead>
         <tbody>
-          @for (s of itens(); track s.id) {
+          @for (s of itens(); track s.id; let n = $index) {
             <tr>
-              <td>{{ s.nome }}</td><td>{{ s.categoria }}</td><td>{{ s.duracaoMinutos }} min</td>
+              <td><div class="ident"><span class="inicial" [attr.data-tom]="n % 4">{{ s.nome.charAt(0).toUpperCase() }}</span><strong>{{ s.nome }}</strong></div></td>
+              <td>{{ s.categoria }}</td><td>{{ s.duracaoMinutos }} min</td>
               <td>{{ s.preco | currency:'BRL' }}</td><td>{{ s.insumos.length }}</td>
-              <td class="linha" style="justify-content:flex-end">
+              <td class="acoes-celula">
                 @if (auth.isAdmin()) {
                   <button class="mini" (click)="editar(s)">Editar</button>
                   <button class="mini perigo" (click)="excluir(s)">Excluir</button>
                 }
               </td>
             </tr>
-          } @empty { <tr><td colspan="6" class="suave">Nenhum serviço cadastrado.</td></tr> }
+          } @empty { <tr><td colspan="6">Nenhum serviço cadastrado ainda.@if (auth.isAdmin()) { Use “Novo serviço” para começar. }</td></tr> }
         </tbody>
       </table>
     </div>
   `,
+  styles: [`
+    .dica { margin: -.6rem 0 1rem; }
+    .insumo { display: grid; grid-template-columns: 2fr 1fr auto; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+    @media (max-width: 640px) { .insumo { grid-template-columns: 1fr 1fr; } .insumo select { grid-column: 1 / -1; } }
+  `],
 })
 export class ServicosComponent implements OnInit {
   private http = inject(HttpClient);
