@@ -1,18 +1,20 @@
 # ✨ Lumina ERP
 
 <p align="center">
-  **Sistema de gestão completo para salões de beleza e profissionais da área estética.**
+  <strong>Sistema de gestão inteligente para salões de beleza e profissionais da área estética.</strong>
   <br>
   Gerencie clientes, profissionais, serviços, agendamentos, estoque, atendimentos e finanças em uma única plataforma.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-orange?style=flat-square&logo=openjdk&logoColor=white" />
-  <img src="https://img.shields.io/badge/Spring_Boot-3.3-6DB33F?style=flat-square&logo=springboot&logoColor=white" />
+  <img src="https://img.shields.io/badge/Spring_Boot-3.3.5-6DB33F?style=flat-square&logo=springboot&logoColor=white" />
   <img src="https://img.shields.io/badge/Angular-19-DD0031?style=flat-square&logo=angular&logoColor=white" />
-  <img src="https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
-  <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker&logoColor=white" />
-  <img src="https://img.shields.io/badge/JWT-Authentication-black?style=flat-square&logo=jsonwebtokens&logoColor=white" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
+  <img src="https://img.shields.io/badge/Spring_Security-6DB33F?style=flat-square&logo=springsecurity&logoColor=white" />
+  <img src="https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white" />
 </p>
 
 ---
@@ -23,11 +25,31 @@ O **Lumina ERP** é uma plataforma Full Stack desenvolvida para modernizar a adm
 
 A aplicação centraliza a operação do negócio, oferecendo controle de agendamentos, gestão de clientes e profissionais, acompanhamento de estoque, fichas técnicas, receitas, despesas e comissões.
 
-O sistema utiliza uma arquitetura desacoplada, com backend e frontend independentes, integrados por meio de uma API REST.
+Sua arquitetura desacoplada permite que backend e frontend sejam desenvolvidos, executados e implantados independentemente, integrados por meio de uma API REST.
+
+## 🖥️ Interface da aplicação
+
+<p align="center">
+  <strong>🔐 Tela de Login</strong>
+  <br>
+  <img src="frontend/public/login.png" alt="Tela de login do Lumina ERP" width="850">
+</p>
+
+<p align="center">
+  <strong>📅 Agenda de Atendimentos</strong>
+  <br>
+  <img src="frontend/public/agenda.png" alt="Tela de agenda do Lumina ERP" width="850">
+</p>
+
+<p align="center">
+  <strong>📊 Dashboard</strong>
+  <br>
+  <img src="frontend/public/dash.png" alt="Dashboard do Lumina ERP" width="850">
+</p>
 
 ## 🚀 Tecnologias
 
-### Backend
+**Backend**
 - Java 17
 - Spring Boot 3.3.5
 - Spring Security
@@ -37,7 +59,7 @@ O sistema utiliza uma arquitetura desacoplada, com backend e frontend independen
 - PostgreSQL
 - Maven
 
-### Frontend
+**Frontend**
 - Angular 19
 - TypeScript
 - Standalone Components
@@ -45,7 +67,7 @@ O sistema utiliza uma arquitetura desacoplada, com backend e frontend independen
 - Lazy Loading
 - Nginx
 
-### Infraestrutura
+**Infraestrutura**
 - Docker
 - Docker Compose
 - Nginx
@@ -64,6 +86,10 @@ lumina-erp/
 │   ├── package.json
 │   ├── Dockerfile
 │   ├── nginx.conf
+│   ├── public/
+│   │   ├── login.png
+│   │   ├── agenda.png
+│   │   └── dash.png
 │   └── src/
 │       ├── app/
 │       │   ├── core/
@@ -75,31 +101,31 @@ lumina-erp/
 └── .env.example
 ```
 
-**Organização arquitetural:**
-- Backend e frontend são projetos independentes.
-- Cada aplicação possui seu próprio processo de build.
-- Cada projeto mantém seu próprio `.gitignore` e Dockerfile.
-- A comunicação acontece exclusivamente pela API HTTP em `/api`.
-- O Nginx serve a aplicação Angular e encaminha as requisições da API para o backend.
+**Características arquiteturais:**
+- Backend e frontend independentes.
+- Build e gerenciamento de dependências separados.
+- Dockerfile e `.gitignore` próprios para cada aplicação.
+- Comunicação exclusivamente por API HTTP em `/api`.
+- Nginx responsável por servir o Angular e encaminhar as requisições ao backend.
 
 ## ⚙️ Como executar
 
-### Opção 1: Docker Compose
+### 🐳 Opção 1: Docker Compose
 
 A maneira mais simples de executar toda a aplicação.
 
 ```bash
 # Clone o repositório
-git clone <URL_DO_REPOSITORIO>
+git clone https://github.com/adanwilliamdev/lumina_erp.git
 
 # Entre na pasta
-cd lumina-erp
+cd lumina_erp
 
 # Configure as variáveis de ambiente
 cp .env.example .env
 
 # Ajuste as senhas e o segredo JWT
-# Inicie todos os serviços
+# Inicie os serviços
 docker compose up --build
 ```
 
@@ -111,11 +137,15 @@ http://localhost:8081
 
 O Nginx disponibiliza o frontend Angular e encaminha as requisições `/api` para o backend.
 
-### Opção 2: Desenvolvimento local
+### 💻 Opção 2: Desenvolvimento local
+
+**Requisitos:**
+- Java 17+
+- Maven
+- Node.js e npm
+- PostgreSQL
 
 **Backend**
-
-Requisitos: Java 17+, Maven e PostgreSQL.
 
 ```bash
 # Crie o banco de dados
@@ -134,7 +164,7 @@ API disponível em:
 http://localhost:8080
 ```
 
-Credenciais padrão do banco:
+**Credenciais padrão do banco:**
 
 ```text
 Database: lumina_erp
@@ -144,15 +174,14 @@ Senha:    lumina
 
 **Frontend**
 
-Requisitos: Node.js e npm.
-
 ```bash
+# Entre na pasta
 cd frontend
 
 # Instale as dependências
 npm install
 
-# Inicie o servidor de desenvolvimento
+# Inicie o servidor
 npm start
 ```
 
@@ -177,43 +206,41 @@ O backend utiliza as seguintes variáveis:
 | `LUMINA_ADMIN_EMAIL` | E-mail da administradora inicial |
 | `LUMINA_ADMIN_SENHA` | Senha da administradora inicial |
 | `LUMINA_CORS_ORIGINS` | Origens permitidas pelo CORS |
-| `WHATSAPP_TOKEN` | Token de acesso à API do WhatsApp |
+| `WHATSAPP_TOKEN` | Token da WhatsApp Cloud API |
 | `WHATSAPP_PHONE_ID` | Identificador do número de WhatsApp |
 
-Na primeira execução, o sistema cria automaticamente a administradora inicial:
+**Credenciais iniciais da administradora:**
 
 ```text
 E-mail: admin@lumina.com
 Senha:  admin123
 ```
 
-> **Importante:** altere as credenciais padrão e configure um segredo JWT forte antes de utilizar o sistema em produção.
+> **Atenção:** altere as credenciais padrão e configure um segredo JWT forte antes de utilizar o sistema em produção.
 
 ## 🌐 Frontend e API em domínios diferentes
 
 Caso frontend e backend estejam hospedados separadamente:
 
-1. Altere `apiUrl` em `frontend/src/environments/environment.production.ts`.
-
-Exemplo:
+Altere `apiUrl` em `frontend/src/environments/environment.production.ts`.
 
 ```typescript
 apiUrl: 'https://api.seudominio.com/api'
 ```
 
-2. Configure `LUMINA_CORS_ORIGINS` no backend com a origem do frontend.
+Configure também `LUMINA_CORS_ORIGINS` no backend com a origem do frontend.
 
 ## 💎 Funcionalidades
 
-| Módulo | Funcionalidades |
+| Módulo | Recursos |
 |---|---|
-| 🔐 Autenticação | Login com JWT e controle de acesso |
+| 🔐 Autenticação | Login JWT e controle de acesso |
 | 👥 Clientes | Cadastro, consulta, edição e exclusão |
 | 💇 Profissionais | Gerenciamento de profissionais |
 | ✂️ Serviços | Cadastro e gerenciamento de serviços |
-| 📅 Agendamentos | Agenda com controle de conflitos e encaixes simultâneos |
+| 📅 Agendamentos | Controle de horários, conflitos e encaixes simultâneos |
 | 🧾 Atendimentos | Conclusão de serviços e processamento automático |
-| 📦 Estoque | Controle de produtos e entradas de estoque |
+| 📦 Estoque | Controle de produtos e entradas |
 | 🧪 Fichas técnicas | Controle de insumos utilizados nos serviços |
 | 💰 Financeiro | Receitas, despesas e comissões |
 | 📊 Dashboard | Visão geral da operação |
@@ -221,27 +248,28 @@ apiUrl: 'https://api.seudominio.com/api'
 
 ## ⚡ Regras de negócio e API
 
-### Agendamentos
+### 📅 Agendamentos
 
 ```http
 POST /api/agendamentos
 ```
 
-- Bloqueio de conflitos de horários.
+- Bloqueio automático de conflitos de horários.
 - Permite encaixes simultâneos quando `encaixe=true`.
 
-### Conclusão de atendimento
+### 🧾 Conclusão de atendimento
 
 ```http
 PATCH /api/agendamentos/{id}/status
 ```
 
 Ao concluir um atendimento, o sistema realiza automaticamente:
+
 - Baixa dos insumos utilizados.
 - Registro da receita.
 - Cálculo e registro da comissão.
 
-### Movimentação de estoque
+### 📦 Movimentação de estoque
 
 ```http
 POST /api/produtos/{id}/entrada
@@ -265,12 +293,12 @@ Registra a entrada de produtos e a respectiva despesa de compra.
 
 ## 🛡️ Segurança e permissões
 
-O sistema utiliza Spring Security e autenticação JWT para proteger os recursos da aplicação.
+O sistema utiliza **Spring Security** e autenticação **JWT** para proteger os recursos da aplicação.
 
-As permissões são divididas por perfil:
+**Perfis de acesso:**
 
 - **ADMINISTRADORA:** acesso administrativo e financeiro, incluindo operações de exclusão e escrita em profissionais, serviços e estoque.
-- **CLIENTE:** perfil previsto para o portal da cliente, ainda em desenvolvimento.
+- **CLIENTE:** perfil previsto para o futuro portal da cliente.
 
 As operações de exclusão e as operações de escrita em profissionais, serviços, estoque e financeiro são restritas à administradora.
 
@@ -289,14 +317,20 @@ O processamento é realizado por um job diário, com cron configurável e utiliz
 - [ ] Portal exclusivo para clientes.
 - [ ] Evolução do perfil `CLIENTE` e suas permissões.
 
-## 🎯 Objetivo
+## 🎯 Objetivo do projeto
 
-O Lumina ERP foi desenvolvido para demonstrar a construção de uma aplicação Full Stack com Java, Spring Boot e Angular, aplicando conceitos de arquitetura desacoplada, segurança, regras de negócio, persistência de dados e conteinerização.
+O Lumina ERP foi desenvolvido para demonstrar a construção de uma aplicação Full Stack utilizando Java, Spring Boot e Angular, aplicando conceitos de arquitetura desacoplada, segurança, regras de negócio, persistência de dados e conteinerização.
 
 ---
 
 <p align="center">
   Desenvolvido com ☕ e tecnologia.
+  <br><br>
+  <strong>Lumina ERP</strong>
   <br>
-  <strong>Lumina ERP</strong> | Gestão inteligente para profissionais da beleza.
+  <sub>Gestão inteligente para profissionais da beleza.</sub>
+  <br><br>
+  <a href="https://github.com/adanwilliamdev/lumina_erp">
+    <img src="https://img.shields.io/badge/Ver%20repositório-GitHub-181717?style=flat-square&logo=github&logoColor=white" />
+  </a>
 </p>
