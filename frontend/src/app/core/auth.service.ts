@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
-import { Perfil, Sessao } from './models';
+import { Perfil, Sessao, Usuario } from './models';
 import { API } from './api';
 
 const CHAVE = 'lumina.sessao';
@@ -15,6 +15,8 @@ export class AuthService {
   readonly sessao = signal<Sessao | null>(this.carregar());
   readonly logado = computed(() => this.sessao() !== null);
   readonly isAdmin = computed(() => this.temPerfil('ADMINISTRADORA'));
+  /** Acessa as telas internas (a cliente ainda não tem portal). */
+  readonly isEquipe = computed(() => this.temPerfil('ADMINISTRADORA') || this.temPerfil('PROFISSIONAL'));
 
   login(email: string, senha: string) {
     return this.http.post<Sessao>(`${API}/auth/login`, { email, senha }).pipe(
@@ -29,6 +31,21 @@ export class AuthService {
     localStorage.removeItem(CHAVE);
     this.sessao.set(null);
     this.router.navigate(['/login']);
+  }
+
+  /** Busca nome e perfis atuais no servidor (mudanças feitas por uma administradora valem sem novo login). */
+  sincronizar() {
+    return this.http.get<Usuario>(`${API}/auth/me`).pipe(
+      tap(u => this.atualizarSessao({ nome: u.nome, perfis: u.perfis }))
+    );
+  }
+
+  atualizarSessao(parcial: Partial<Pick<Sessao, 'nome' | 'perfis'>>) {
+    const atual = this.sessao();
+    if (!atual) return;
+    const nova = { ...atual, ...parcial };
+    localStorage.setItem(CHAVE, JSON.stringify(nova));
+    this.sessao.set(nova);
   }
 
   token(): string | null {

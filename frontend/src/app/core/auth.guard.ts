@@ -12,3 +12,10 @@ export const adminGuard: CanActivateFn = () => {
   if (!auth.logado()) return inject(Router).createUrlTree(['/login']);
   return auth.isAdmin() ? true : inject(Router).createUrlTree(['/dashboard']);
 };
+
+/** Telas internas: só ADMINISTRADORA ou PROFISSIONAL. Quem só tem o perfil CLIENTE vai para "Minha conta". */
+export const equipeGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  if (!auth.logado()) return inject(Router).createUrlTree(['/login']);
+  return auth.isEquipe() ? true : inject(Router).createUrlTree(['/conta']);
+};

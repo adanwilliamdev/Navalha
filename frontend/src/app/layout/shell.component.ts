@@ -1,9 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { IconeComponent, NomeIcone } from '../shared/icone.component';
 
-interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; admin?: boolean; }
+interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'equipe' | 'admin'; }
 
 @Component({
   selector: 'app-shell',
@@ -23,7 +23,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; admin?: boo
 
         <nav aria-label="Principal">
           @for (item of menu; track item.rota) {
-            @if (!item.admin || auth.isAdmin()) {
+            @if (visivel(item)) {
               <a [routerLink]="item.rota" routerLinkActive="ativo">
                 <app-icone [nome]="item.icone" />
                 <span>{{ item.rotulo }}</span>
@@ -109,19 +109,34 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; admin?: boo
     }
   `],
 })
-export class ShellComponent {
+export class ShellComponent implements OnInit {
   auth = inject(AuthService);
 
   menu: ItemMenu[] = [
-    { rota: '/dashboard', rotulo: 'Painel', icone: 'painel' },
-    { rota: '/agenda', rotulo: 'Agenda', icone: 'agenda' },
-    { rota: '/clientes', rotulo: 'Clientes', icone: 'clientes' },
-    { rota: '/fichas-tecnicas', rotulo: 'Fichas técnicas', icone: 'fichas' },
-    { rota: '/profissionais', rotulo: 'Profissionais', icone: 'profissionais' },
-    { rota: '/servicos', rotulo: 'Serviços', icone: 'servicos' },
-    { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque' },
-    { rota: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro', admin: true },
+    { rota: '/dashboard', rotulo: 'Painel', icone: 'painel', acesso: 'equipe' },
+    { rota: '/agenda', rotulo: 'Agenda', icone: 'agenda', acesso: 'equipe' },
+    { rota: '/clientes', rotulo: 'Clientes', icone: 'clientes', acesso: 'equipe' },
+    { rota: '/fichas-tecnicas', rotulo: 'Fichas técnicas', icone: 'fichas', acesso: 'equipe' },
+    { rota: '/profissionais', rotulo: 'Profissionais', icone: 'profissionais', acesso: 'equipe' },
+    { rota: '/servicos', rotulo: 'Serviços', icone: 'servicos', acesso: 'equipe' },
+    { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque', acesso: 'equipe' },
+    { rota: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro', acesso: 'admin' },
+    { rota: '/google-calendar', rotulo: 'Google Agenda', icone: 'sincronizar', acesso: 'equipe' },
+    { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', acesso: 'admin' },
+    { rota: '/conta', rotulo: 'Minha conta', icone: 'conta' },
   ];
+
+  ngOnInit() {
+    // atualiza nome/perfis; se a conta foi desativada o interceptor recebe 401 e desloga
+    this.auth.sincronizar().subscribe({ error: () => {} });
+  }
+
+  visivel(item: ItemMenu): boolean {
+    if (item.acesso === 'admin') return this.auth.isAdmin();
+    if (item.acesso === 'equipe') return this.auth.isEquipe();
+    return true;
+  }
+
 
   inicial = computed(() => (this.auth.sessao()?.nome ?? '?').trim().charAt(0).toUpperCase());
   papel = computed(() => (this.auth.isAdmin() ? 'Administradora' : this.auth.temPerfil('PROFISSIONAL') ? 'Profissional' : 'Cliente'));

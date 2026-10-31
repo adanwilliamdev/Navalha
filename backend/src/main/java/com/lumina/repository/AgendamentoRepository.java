@@ -30,4 +30,17 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
                          @Param("fim") LocalDateTime fim,
                          @Param("inativos") Collection<Agendamento.Status> inativos,
                          @Param("ignorarId") Long ignorarId);
+
+    /** Agendamentos futuros e ativos da profissional que ainda não viraram evento no Google Calendar. */
+    @Query("""
+           select a from Agendamento a
+           where a.profissional.id = :profissionalId
+             and a.googleEventId is null
+             and a.status in :ativos
+             and a.dataHoraFim > :agora
+           order by a.dataHoraInicio
+           """)
+    List<Agendamento> pendentesGoogle(@Param("profissionalId") Long profissionalId,
+                                      @Param("ativos") Collection<Agendamento.Status> ativos,
+                                      @Param("agora") LocalDateTime agora);
 }

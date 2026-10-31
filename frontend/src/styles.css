@@ -185,6 +185,8 @@ td.acoes-celula > * + * { margin-left: .4rem; }
 .badge.CONFIRMADO { background: var(--rosa-claro); color: var(--rosa-forte); }
 .badge.CONCLUIDO, .badge.RECEITA { background: var(--salvia-claro); color: var(--salvia); }
 .badge.CANCELADO, .badge.FALTOU { background: #f1e7ec; color: #7a5a66; }
+.badge.google, .badge.ok { background: var(--salvia-claro); color: var(--salvia); }
+.badge.aviso { background: var(--pessego); color: var(--pessego-texto); }
 .badge.DESPESA { background: var(--erro-claro); color: var(--erro); }
 .badge.baixo, .badge.encaixe { background: var(--pessego); color: var(--pessego-texto); }
 

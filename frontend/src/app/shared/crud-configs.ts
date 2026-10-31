@@ -78,7 +78,7 @@ export const PROFISSIONAIS: CrudConfig = {
     { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true },
     { chave: 'especialidade', rotulo: 'Especialidade', tipo: 'text' },
     { chave: 'comissaoPadrao', rotulo: 'Comissão (%)', tipo: 'number', passo: '0.01', obrigatorio: true, padrao: 0 },
-    { chave: 'googleCalendarId', rotulo: 'ID do Google Calendar', tipo: 'text' },
+    { chave: 'googleCalendarId', rotulo: 'Agenda do Google (vazio = principal)', tipo: 'text' },
     { chave: 'ativo', rotulo: 'Ativo', tipo: 'checkbox', padrao: true },
   ],
   colunas: [

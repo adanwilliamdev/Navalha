@@ -23,8 +23,10 @@ class AgendamentoServiceTest {
     private final ProdutoRepository produtos = mock(ProdutoRepository.class);
     private final LancamentoRepository lancamentos = mock(LancamentoRepository.class);
 
+    private final GoogleCalendarService calendar = mock(GoogleCalendarService.class);
+
     private final AgendamentoService service = new AgendamentoService(agendamentos, clientes, profissionais,
-            servicos, produtos, lancamentos, mock(GoogleCalendarService.class));
+            servicos, produtos, lancamentos, calendar);
 
     private AgendamentoRequest prepararCenario(boolean encaixe, long conflitos) {
         when(clientes.findById(1L)).thenReturn(Optional.of(Cliente.builder().id(1L).nome("Ana").build()));
@@ -62,5 +64,45 @@ class AgendamentoServiceTest {
 
         verify(lancamentos, times(2)).save(any(Lancamento.class)); // receita + comissão (R$ 20,00)
         assertThrows(NegocioException.class, () -> service.mudarStatus(9L, Agendamento.Status.CANCELADO));
+    }
+
+    @Test
+    void bloqueiaQuandoHaCompromissoNoGoogleCalendar() {
+        AgendamentoRequest req = prepararCenario(false, 0);
+        when(calendar.temCompromissoExterno(any(), any(), any(), any())).thenReturn(true);
+
+        assertThrows(NegocioException.class, () -> service.criar(req));
+    }
+
+    @Test
+    void encaixeIgnoraOGoogleCalendar() {
+        AgendamentoRequest req = prepararCenario(true, 0);
+        when(calendar.temCompromissoExterno(any(), any(), any(), any())).thenReturn(true);
+
+        assertDoesNotThrow(() -> service.criar(req));
+    }
+
+    @Test
+    void criarSincronizaComOGoogleCalendar() {
+        AgendamentoRequest req = prepararCenario(false, 0);
+
+        Agendamento a = service.criar(req);
+
+        verify(calendar).sincronizar(a);
+    }
+
+    @Test
+    void cancelarRemoveDoGoogleMasConfirmarNao() {
+        prepararCenario(false, 0);
+        Agendamento a = service.criar(new AgendamentoRequest(1L, 2L, 3L, LocalDateTime.of(2026, 11, 2, 10, 0), false));
+        a.setId(9L);
+        when(agendamentos.findById(9L)).thenReturn(Optional.of(a));
+        reset(calendar);
+
+        service.mudarStatus(9L, Agendamento.Status.CONFIRMADO);
+        verify(calendar, never()).sincronizar(any());
+
+        service.mudarStatus(9L, Agendamento.Status.CANCELADO);
+        verify(calendar).sincronizar(a);
     }
 }

@@ -82,6 +82,7 @@ function hoje(): string {
           </div>
           <div class="marcas">
             @if (a.encaixe) { <span class="badge encaixe">Encaixe</span> }
+            @if (a.googleEventId) { <span class="badge google" title="Evento criado no Google Agenda">Google</span> }
             <span [class]="'badge ' + a.status">{{ rotulo(a.status) }}</span>
           </div>
           <div class="botoes">

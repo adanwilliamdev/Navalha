@@ -19,6 +19,10 @@ public class Usuario {
     private String senha;
     private String telefone;
 
+    /** Usuário inativo não consegue entrar e tem o token atual rejeitado. */
+    @Builder.Default
+    private Boolean ativo = true;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "usuario_perfis", joinColumns = @JoinColumn(name = "usuario_id"))
     @Column(name = "perfil")

@@ -56,7 +56,7 @@ public class AgendamentoService {
         Agendamento a = new Agendamento();
         preencher(a, req);
         Agendamento salvo = agendamentos.save(a);
-        sincronizarCalendar(salvo);
+        calendar.sincronizar(salvo);
         return salvo;
     }
 
@@ -66,8 +66,17 @@ public class AgendamentoService {
         if (a.getStatus() == Status.CONCLUIDO) {
             throw new NegocioException("Atendimento concluído não pode ser alterado.");
         }
+        Profissional anterior = a.getProfissional();
+        String eventoAnterior = a.getGoogleEventId();
         preencher(a, req);
-        return agendamentos.save(a);
+        Agendamento salvo = agendamentos.save(a);
+        if (!anterior.getId().equals(salvo.getProfissional().getId())) {
+            // o evento vivia na agenda da profissional anterior
+            calendar.removerEvento(anterior, eventoAnterior);
+            salvo.setGoogleEventId(null);
+        }
+        calendar.sincronizar(salvo);
+        return salvo;
     }
 
     @Transactional
@@ -79,8 +88,14 @@ public class AgendamentoService {
         if (a.getStatus() != Status.CONCLUIDO && novo == Status.CONCLUIDO) {
             concluir(a);
         }
+        Status anterior = a.getStatus();
         a.setStatus(novo);
-        return agendamentos.save(a);
+        Agendamento salvo = agendamentos.save(a);
+        // o Google só muda quando o agendamento entra/sai de cancelado/faltou
+        if (INATIVOS.contains(anterior) != INATIVOS.contains(novo)) {
+            calendar.sincronizar(salvo);
+        }
+        return salvo;
     }
 
     @Transactional
@@ -89,6 +104,7 @@ public class AgendamentoService {
         if (a.getStatus() == Status.CONCLUIDO) {
             throw new NegocioException("Atendimento concluído não pode ser excluído.");
         }
+        calendar.removerEvento(a.getProfissional(), a.getGoogleEventId());
         agendamentos.delete(a);
     }
 
@@ -114,6 +130,11 @@ public class AgendamentoService {
             if (conflitos > 0) {
                 throw new NegocioException(
                         "A profissional já tem atendimento nesse horário. Marque como encaixe para permitir simultâneo.",
+                        HttpStatus.CONFLICT);
+            }
+            if (calendar.temCompromissoExterno(prof, inicio, fim, a.getGoogleEventId())) {
+                throw new NegocioException(
+                        "A profissional tem um compromisso no Google Calendar nesse horário. Marque como encaixe para ignorar.",
                         HttpStatus.CONFLICT);
             }
         }
@@ -155,13 +176,5 @@ public class AgendamentoService {
                     .descricao("Comissão: " + descricao).valor(comissao).data(hoje)
                     .agendamentoId(a.getId()).profissional(a.getProfissional()).build());
         }
-    }
-
-    private void sincronizarCalendar(Agendamento a) {
-        String calendarId = a.getProfissional().getGoogleCalendarId();
-        if (calendarId == null || calendarId.isBlank()) return;
-        String titulo = a.getServico().getNome() + " - " + a.getCliente().getNome();
-        a.setGoogleEventId(calendar.criarEvento(calendarId, titulo,
-                a.getDataHoraInicio().toString(), a.getDataHoraFim().toString()));
     }
 }

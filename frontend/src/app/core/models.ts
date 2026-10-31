@@ -11,7 +11,7 @@ export interface Servico { id?: number; nome: string; categoria?: string; duraca
 
 export interface Agendamento {
   id: number; cliente: Cliente; profissional: Profissional; servico: Servico;
-  dataHoraInicio: string; dataHoraFim: string; status: StatusAgendamento; encaixe: boolean;
+  dataHoraInicio: string; dataHoraFim: string; status: StatusAgendamento; encaixe: boolean; googleEventId?: string | null;
 }
 export interface AgendamentoRequest { clienteId: number; profissionalId: number; servicoId: number; inicio: string; encaixe: boolean; }
 
@@ -26,3 +26,17 @@ export interface Dashboard {
   agendamentosHoje: number; clientesAtivos: number; receitaMes: number | null;
   proximos: Agendamento[]; estoqueBaixo: Produto[];
 }
+
+export interface Usuario {
+  id: number; nome: string; email: string; telefone?: string | null; ativo: boolean; perfis: Perfil[];
+  profissionalId?: number | null; profissionalNome?: string | null; clienteId?: number | null; clienteNome?: string | null;
+}
+export interface OpcaoVinculo { id: number; nome: string; usuarioId: number | null; }
+export interface OpcoesVinculo { profissionais: OpcaoVinculo[]; clientes: OpcaoVinculo[]; }
+
+export interface GoogleConexao {
+  profissionalId: number; profissionalNome: string; conectado: boolean; reautorizar: boolean;
+  email?: string | null; conectadoEm?: string | null; calendarId: string;
+}
+export interface GoogleStatus { configurado: boolean; redirectUri: string; profissionais: GoogleConexao[]; }
+export interface Sincronizacao { sincronizados: number; falhas: number; restantes: number; }

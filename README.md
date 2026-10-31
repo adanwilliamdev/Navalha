@@ -206,6 +206,11 @@ O backend utiliza as seguintes variáveis:
 | `LUMINA_ADMIN_EMAIL` | E-mail da administradora inicial |
 | `LUMINA_ADMIN_SENHA` | Senha da administradora inicial |
 | `LUMINA_CORS_ORIGINS` | Origens permitidas pelo CORS |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Credenciais OAuth do Google (veja a seção do Google Calendar) |
+| `GOOGLE_REDIRECT_URI` | URL pública do callback, igual à cadastrada no Google Cloud (`.../api/google/callback`) |
+| `LUMINA_FRONTEND_URL` | URL do frontend, para onde o navegador volta após autorizar |
+| `LUMINA_TOKEN_KEY` | Chave que cifra os tokens do Google no banco (vazia = usa `LUMINA_JWT_SECRET`) |
+| `LUMINA_TIMEZONE` | Fuso do salão (padrão `America/Sao_Paulo`) |
 | `WHATSAPP_TOKEN` | Token da WhatsApp Cloud API |
 | `WHATSAPP_PHONE_ID` | Identificador do número de WhatsApp |
 
@@ -245,6 +250,8 @@ Configure também `LUMINA_CORS_ORIGINS` no backend com a origem do frontend.
 | 💰 Financeiro | Receitas, despesas e comissões |
 | 📊 Dashboard | Visão geral da operação |
 | 📲 WhatsApp | Lembretes automáticos de agendamentos |
+| 📆 Google Calendar | Cada profissional conecta a própria conta; agendamentos viram eventos e compromissos externos bloqueiam horários |
+| 🛡️ Usuários e perfis | Cadastro, edição, ativação/desativação, redefinição de senha e perfis pela interface; "Minha conta" para trocar a própria senha |
 
 ## ⚡ Regras de negócio e API
 
@@ -298,7 +305,8 @@ O sistema utiliza **Spring Security** e autenticação **JWT** para proteger os 
 **Perfis de acesso:**
 
 - **ADMINISTRADORA:** acesso administrativo e financeiro, incluindo operações de exclusão e escrita em profissionais, serviços e estoque.
-- **CLIENTE:** perfil previsto para o futuro portal da cliente.
+- **PROFISSIONAL:** telas internas (agenda, clientes, fichas, estoque) e o próprio Google Agenda.
+- **CLIENTE:** perfil previsto para o futuro portal da cliente; hoje só acessa "Minha conta".
 
 As operações de exclusão e as operações de escrita em profissionais, serviços, estoque e financeiro são restritas à administradora.
 
@@ -308,12 +316,41 @@ O Lumina ERP possui integração com a **WhatsApp Cloud API** para envio automá
 
 O processamento é realizado por um job diário, com cron configurável e utilização das credenciais de integração.
 
+## 📆 Integração com o Google Calendar
+
+Fluxo OAuth2 por profissional: cada uma autoriza a própria conta em **Google Agenda** (menu lateral).
+
+**Configuração (uma vez):**
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e ative a **Google Calendar API**.
+2. Em *APIs e serviços → Tela de consentimento OAuth*, configure o app. Enquanto ele estiver em modo "Teste", adicione os e-mails das profissionais como *usuários de teste* (o escopo `calendar.events` é sensível e exige verificação do Google para uso público).
+3. Em *Credenciais*, crie um **ID do cliente OAuth** do tipo *Aplicativo da Web* e cadastre em *URIs de redirecionamento autorizados*:
+   - Docker: `http://localhost:8081/api/google/callback`
+   - Desenvolvimento local: `http://localhost:4200/api/google/callback`
+4. Defina `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `GOOGLE_REDIRECT_URI` (e `LUMINA_FRONTEND_URL`) no `.env` e reinicie.
+
+**Comportamento:**
+
+- Criar, remarcar, trocar de profissional, cancelar, marcar falta ou excluir um agendamento atualiza o evento correspondente.
+- Compromissos com horário já marcados no Google bloqueiam o horário (exceto em **encaixe**). Eventos criados pelo Lumina, "livres", cancelados ou de dia inteiro são ignorados.
+- Falhas do Google nunca impedem o agendamento: ele fica pendente e é enviado em **Sincronizar agora**.
+- O refresh token é guardado cifrado (AES-GCM). Se o acesso for revogado, a tela mostra "Reconexão necessária".
+- O campo "Agenda do Google" do cadastro da profissional é opcional (vazio = agenda principal).
+
+## 👥 Usuários e perfis
+
+A administradora gerencia o acesso em **Usuários**: cria usuários, define perfis (`ADMINISTRADORA`, `PROFISSIONAL`, `CLIENTE`), vincula a uma profissional/cliente, redefine senhas e ativa/desativa contas. Todo usuário troca a própria senha em **Minha conta**.
+
+- Perfil e situação são lidos do banco a cada requisição: desativar ou mudar perfil vale imediatamente.
+- Proteções: não é possível desativar a si mesma, remover o próprio perfil de administradora nem deixar o sistema sem administradora ativa.
+- O perfil `CLIENTE` ainda não tem portal: acessa apenas "Minha conta"; a API interna exige `ADMINISTRADORA` ou `PROFISSIONAL`.
+
 ## 🛠️ Melhorias futuras
 
-- [ ] Integração real com Google Calendar.
+- [x] Integração real com Google Calendar.
 - [ ] Galeria de fotos antes e depois dos procedimentos.
 - [ ] Upload e gerenciamento de imagens.
-- [ ] Cadastro de usuários e gerenciamento de perfis pela interface.
+- [x] Cadastro de usuários e gerenciamento de perfis pela interface.
 - [ ] Portal exclusivo para clientes.
 - [ ] Evolução do perfil `CLIENTE` e suas permissões.
 

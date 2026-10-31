@@ -1,5 +1,6 @@
 package com.lumina.config;
 
+import com.lumina.repository.UsuarioRepository;
 import com.lumina.security.JwtAuthFilter;
 import com.lumina.security.JwtService;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,7 +27,8 @@ import java.util.List;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService, UsuarioRepository usuarios)
+            throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
@@ -35,16 +37,22 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                // o Google redireciona o navegador para cá sem Authorization; o state assinado protege o fluxo
+                .requestMatchers(HttpMethod.GET, "/api/google/callback").permitAll()
+                // "Minha conta" (dados e troca de senha): qualquer usuário autenticado, inclusive CLIENTE
+                .requestMatchers("/api/auth/**").authenticated()
+                .requestMatchers("/api/usuarios/**").hasRole("ADMINISTRADORA")
                 .requestMatchers("/api/financeiro/**").hasRole("ADMINISTRADORA")
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMINISTRADORA")
                 .requestMatchers(HttpMethod.POST, "/api/profissionais/**", "/api/servicos/**", "/api/produtos/**")
                     .hasRole("ADMINISTRADORA")
                 .requestMatchers(HttpMethod.PUT, "/api/profissionais/**", "/api/servicos/**", "/api/produtos/**")
                     .hasRole("ADMINISTRADORA")
-                .requestMatchers("/api/**").authenticated()
+                // O perfil CLIENTE ainda não tem portal: não pode ler dados internos (clientes, agenda, fichas...)
+                .requestMatchers("/api/**").hasAnyRole("ADMINISTRADORA", "PROFISSIONAL")
                 .anyRequest().permitAll()
             )
-            .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new JwtAuthFilter(jwtService, usuarios), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 
