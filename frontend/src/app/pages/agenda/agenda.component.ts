@@ -27,8 +27,8 @@ function hoje(): string {
         <button class="icone-btn" type="button" aria-label="Dia anterior" (click)="mudarDia(-1)"><app-icone nome="esquerda" /></button>
         <input type="date" aria-label="Data" [(ngModel)]="data" (ngModelChange)="carregar()">
         <button class="icone-btn" type="button" aria-label="Próximo dia" (click)="mudarDia(1)"><app-icone nome="direita" /></button>
-        <select aria-label="Profissional" [(ngModel)]="filtroProfissional" (ngModelChange)="carregar()">
-          <option [ngValue]="null">Todas as profissionais</option>
+        <select aria-label="Barbeiro" [(ngModel)]="filtroProfissional" (ngModelChange)="carregar()">
+          <option [ngValue]="null">Todos os barbeiros</option>
           @for (p of profissionais(); track p.id) { <option [ngValue]="p.id">{{ p.nome }}</option> }
         </select>
         <button class="primario" (click)="novo()"><app-icone nome="mais" /> Agendar</button>
@@ -46,7 +46,7 @@ function hoje(): string {
               <option [ngValue]="null">Selecione…</option>
               @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
             </select></div>
-          <div class="campo"><label for="ag-prof">Profissional *</label>
+          <div class="campo"><label for="ag-prof">Barbeiro *</label>
             <select id="ag-prof" name="profissional" [(ngModel)]="f.profissionalId" required>
               <option [ngValue]="null">Selecione…</option>
               @for (p of profissionais(); track p.id) { <option [ngValue]="p.id">{{ p.nome }}</option> }
@@ -60,7 +60,7 @@ function hoje(): string {
             <input id="ag-inicio" type="datetime-local" name="inicio" [(ngModel)]="f.inicio" required></div>
         </div>
         <div class="campo">
-          <label for="ag-encaixe"><input id="ag-encaixe" type="checkbox" name="encaixe" [(ngModel)]="f.encaixe"> Encaixe: permite atender junto com outra cliente da mesma profissional</label>
+          <label for="ag-encaixe"><input id="ag-encaixe" type="checkbox" name="encaixe" [(ngModel)]="f.encaixe"> Encaixe: permite atender junto com outro cliente da mesma profissional</label>
         </div>
         <div class="form-acoes">
           <button class="primario" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Agendar' }}</button>
@@ -103,24 +103,24 @@ function hoje(): string {
     .dia { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; }
     .atend {
       display: grid; grid-template-columns: 5.6rem 1fr auto auto; align-items: center; gap: 1.1rem;
-      padding: .9rem 1.2rem .9rem .9rem; border-radius: 32px 12px 32px 12px;
-      background: var(--vidro); border: var(--borda-vidro); box-shadow: var(--sombra);
+      padding: .9rem 1.2rem .9rem .9rem; border-radius: var(--raio-g);
+      background: var(--superficie); border: var(--borda-card); box-shadow: var(--sombra);
       -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
       transition: transform .25s, background .25s;
     }
-    .atend:hover { background: #fff; transform: translateX(3px); }
+    .atend:hover { background: var(--couro-alto); transform: translateX(3px); }
     .atend.apagado { opacity: .62; }
     .hora {
       display: flex; flex-direction: column; align-items: center; justify-content: center; padding: .7rem .4rem;
-      border-radius: 26px 8px 26px 8px; background: linear-gradient(145deg, var(--rosa-claro), var(--lilas-claro)); color: var(--rosa-forte);
+      border-radius: var(--raio-m); background: var(--latao-claro); color: var(--latao-forte);
     }
-    .hora strong { font-family: var(--fonte-titulo); font-variation-settings: 'SOFT' 100; font-size: 1.45rem; font-weight: 500; line-height: 1.1; }
+    .hora strong { font-family: var(--fonte-titulo); font-size: 1.9rem; font-weight: 600; line-height: 1.05; }
     .hora small { color: var(--texto-suave); font-size: .75rem; }
     .quem h3 { margin-bottom: .1rem; }
     .marcas { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
     .botoes { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
     @media (max-width: 760px) {
-      .atend { grid-template-columns: 5rem 1fr; border-radius: 28px 10px 28px 10px; }
+      .atend { grid-template-columns: 5rem 1fr; border-radius: var(--raio-g); }
       .marcas, .botoes { grid-column: 1 / -1; justify-content: flex-start; }
     }
   `],

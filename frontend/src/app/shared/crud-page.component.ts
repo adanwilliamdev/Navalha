@@ -28,7 +28,7 @@ type Opcao = { valor: string | number; rotulo: string };
           </label>
         }
         @if (podeEscrever()) {
-          <button class="primario" (click)="novo()"><app-icone nome="mais" /> Novo {{ cfg.singular }}</button>
+          <button class="primario" (click)="novo()"><app-icone nome="mais" /> {{ cfg.feminino ? 'Nova' : 'Novo' }} {{ cfg.singular }}</button>
         }
       </div>
     </header>
@@ -37,7 +37,7 @@ type Opcao = { valor: string | number; rotulo: string };
 
     @if (form(); as f) {
       <form class="card" (ngSubmit)="salvar()">
-        <h2>{{ editandoId() ? 'Editar' : 'Novo' }} {{ cfg.singular }}</h2>
+        <h2>{{ editandoId() ? 'Editar' : (cfg.feminino ? 'Nova' : 'Novo') }} {{ cfg.singular }}</h2>
         <div class="form-grid">
           @for (c of cfg.campos; track c.chave) {
             <div class="campo" [style.grid-column]="c.tipo === 'textarea' ? '1 / -1' : null">
@@ -111,8 +111,8 @@ type Opcao = { valor: string | number; rotulo: string };
   `,
   styles: [`
     .busca { position: relative; display: block; margin: 0; }
-    .busca app-icone { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--lilas-forte); pointer-events: none; }
-    .busca input { padding-left: 2.8rem; min-width: 14rem; border-radius: 999px; }
+    .busca app-icone { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--azul-texto); pointer-events: none; }
+    .busca input { padding-left: 2.8rem; min-width: 14rem; }
     .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   `],
 })
@@ -194,7 +194,7 @@ export class CrudPageComponent implements OnInit {
   }
 
   excluir(item: any) {
-    if (!window.confirm(`Excluir este ${this.cfg.singular}?`)) return;
+    if (!window.confirm(`Excluir ${this.cfg.feminino ? 'esta' : 'este'} ${this.cfg.singular}?`)) return;
     this.http.delete(`${this.cfg.url}/${item.id}`).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),

@@ -12,7 +12,7 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       // qualquer usuário autenticado
       { path: 'conta', loadComponent: () => import('./pages/conta/conta.component').then(m => m.ContaComponent) },
-      // telas internas (ADMINISTRADORA ou PROFISSIONAL)
+      // telas internas (ADMINISTRADOR ou PROFISSIONAL)
       {
         path: '',
         canActivate: [equipeGuard],

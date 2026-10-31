@@ -14,12 +14,12 @@ import { API } from '../../core/api';
     <header class="topo">
       <div>
         <h1>Minha conta</h1>
-        <p class="sub">Seus dados de acesso ao Lumina.</p>
+        <p class="sub">Seus dados de acesso ao Seu Barbeiro.</p>
       </div>
     </header>
 
     @if (!auth.isEquipe()) {
-      <div class="card vazio">O portal da cliente ainda não está disponível. Por enquanto você pode manter seus dados e sua senha aqui.</div>
+      <div class="card vazio">O portal do cliente ainda não está disponível. Por enquanto você pode manter seus dados e sua senha aqui.</div>
     }
 
     <form class="card" (ngSubmit)="salvarDados()">
@@ -31,7 +31,7 @@ import { API } from '../../core/api';
         <div class="campo"><label for="c-email">E-mail (login)</label><input id="c-email" name="email" [ngModel]="email" disabled></div>
         <div class="campo"><label for="c-tel">Telefone</label><input id="c-tel" name="telefone" type="tel" [(ngModel)]="telefone"></div>
       </div>
-      <p class="suave">Perfis: {{ perfis }}. Para trocar o e-mail ou os perfis, fale com a administradora.</p>
+      <p class="suave">Perfis: {{ perfis }}. Para trocar o e-mail ou os perfis, fale com o administrador.</p>
       <div class="form-acoes"><button class="primario" [disabled]="salvandoDados()">Salvar dados</button></div>
     </form>
 

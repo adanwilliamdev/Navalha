@@ -5,7 +5,7 @@ import { tap } from 'rxjs';
 import { Perfil, Sessao, Usuario } from './models';
 import { API } from './api';
 
-const CHAVE = 'lumina.sessao';
+const CHAVE = 'seubarbeiro.sessao';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -14,9 +14,9 @@ export class AuthService {
 
   readonly sessao = signal<Sessao | null>(this.carregar());
   readonly logado = computed(() => this.sessao() !== null);
-  readonly isAdmin = computed(() => this.temPerfil('ADMINISTRADORA'));
-  /** Acessa as telas internas (a cliente ainda não tem portal). */
-  readonly isEquipe = computed(() => this.temPerfil('ADMINISTRADORA') || this.temPerfil('PROFISSIONAL'));
+  readonly isAdmin = computed(() => this.temPerfil('ADMINISTRADOR'));
+  /** Acessa as telas internas (o cliente ainda não tem portal). */
+  readonly isEquipe = computed(() => this.temPerfil('ADMINISTRADOR') || this.temPerfil('PROFISSIONAL'));
 
   login(email: string, senha: string) {
     return this.http.post<Sessao>(`${API}/auth/login`, { email, senha }).pipe(
@@ -33,7 +33,7 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  /** Busca nome e perfis atuais no servidor (mudanças feitas por uma administradora valem sem novo login). */
+  /** Busca nome e perfis atuais no servidor (mudanças feitas por um administrador valem sem novo login). */
   sincronizar() {
     return this.http.get<Usuario>(`${API}/auth/me`).pipe(
       tap(u => this.atualizarSessao({ nome: u.nome, perfis: u.perfis }))

@@ -2,23 +2,19 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { IconeComponent, NomeIcone } from '../shared/icone.component';
+import { LogoComponent } from '../shared/logo.component';
 
 interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'equipe' | 'admin'; }
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconeComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconeComponent, LogoComponent],
   template: `
     <div class="app">
       <aside class="lateral">
-        <a class="marca" routerLink="/dashboard" aria-label="Lumina, ir para o painel">
-          <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
-            <defs><linearGradient id="gota-shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f58bb1"/><stop offset="1" stop-color="#8e6fd8"/></linearGradient></defs>
-            <path d="M20 3S7 16.5 7 25a13 13 0 0 0 26 0C33 16.5 20 3 20 3Z" fill="url(#gota-shell)"/>
-            <path d="M20 13s-5.5 6.2-5.5 10.2a5.5 5.5 0 0 0 11 0C25.5 19.2 20 13 20 13Z" fill="#fff" fill-opacity=".55"/>
-          </svg>
-          <span>Lumina</span>
+        <a class="marca" routerLink="/dashboard" aria-label="Seu Barbeiro, ir para o painel">
+          <app-logo [tamanho]="38" />
         </a>
 
         <nav aria-label="Principal">
@@ -50,59 +46,57 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
   styles: [`
     .app { display: flex; gap: 1.25rem; padding: 1.25rem; min-height: 100vh; }
 
-    /* barra lateral flutuante em ameixa, com brilho rosa e lilás */
+    /* barra lateral em carvão, com filete de latão */
     .lateral {
       position: sticky; top: 1.25rem; flex: none; width: 252px; height: calc(100vh - 2.5rem);
       display: flex; flex-direction: column; gap: 1.6rem; padding: 1.5rem 1rem 1rem;
-      color: #fff; overflow: hidden; isolation: isolate;
-      border-radius: 34px 34px 34px 34px;
-      background: linear-gradient(170deg, #3d2049 0%, #2d1b33 55%, #43203f 100%);
-      box-shadow: 0 30px 60px -30px rgba(61, 20, 70, .65);
+      color: var(--creme); overflow: hidden;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #1a1714 0%, #12100e 100%);
+      border: 1px solid rgba(201, 160, 95, .16);
+      box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9);
     }
-    .lateral::before, .lateral::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; filter: blur(40px); }
-    .lateral::before { width: 220px; height: 220px; top: -70px; right: -90px; background: rgba(214, 52, 111, .55); }
-    .lateral::after { width: 240px; height: 240px; bottom: -110px; left: -90px; background: rgba(142, 111, 216, .5); }
 
-    .marca { display: flex; align-items: center; gap: .7rem; padding: 0 .5rem; color: #fff; text-decoration: none; }
-    .marca span { font-family: var(--fonte-titulo); font-variation-settings: 'SOFT' 100; font-size: 1.65rem; font-weight: 500; letter-spacing: -.02em; }
+    .marca { display: flex; align-items: center; padding: 0 .5rem; color: var(--creme); text-decoration: none; }
 
     nav { display: flex; flex-direction: column; gap: .25rem; flex: 1; overflow-y: auto; scrollbar-width: none; }
     nav a {
-      display: flex; align-items: center; gap: .85rem; padding: .72rem 1rem; border-radius: 999px;
-      color: #ead9ef; text-decoration: none; font-weight: 500; transition: background .25s, color .25s, transform .25s;
+      display: flex; align-items: center; gap: .85rem; padding: .72rem 1rem; border-radius: var(--raio-m);
+      color: #c9bca6; text-decoration: none; font-weight: 500; transition: background .25s, color .25s;
     }
-    nav a:hover { background: rgba(255, 255, 255, .09); color: #fff; }
+    nav a:hover { background: rgba(239, 228, 207, .06); color: var(--creme); }
     nav a.ativo {
-      color: #fff; font-weight: 600;
-      background: linear-gradient(135deg, #e04b85, #b32568);
-      box-shadow: 0 12px 24px -12px rgba(224, 75, 133, .9);
+      color: var(--latao-forte); font-weight: 600;
+      background: var(--latao-claro);
+      box-shadow: inset 3px 0 0 var(--latao);
     }
-    nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: #fff; }
+    nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: var(--latao-forte); }
 
-    .perfil { display: flex; align-items: center; gap: .7rem; padding: .6rem; border-radius: 26px; background: rgba(255, 255, 255, .08); }
+    .perfil { display: flex; align-items: center; gap: .7rem; padding: .6rem; border-radius: 14px; background: rgba(239, 228, 207, .05); }
     .avatar {
       flex: none; width: 2.6rem; height: 2.6rem; display: grid; place-items: center;
-      border-radius: 20px 6px 20px 6px; background: linear-gradient(135deg, #ffb7cf, #b79cf0); color: #2d1b33;
-      font-family: var(--fonte-titulo); font-size: 1.2rem; font-weight: 600;
+      border-radius: var(--raio-m); background: linear-gradient(180deg, #d8b072, #c09550); color: #1b1408;
+      font-family: var(--fonte-titulo); font-size: 1.5rem; font-weight: 700;
     }
     .quem { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
     .quem strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .quem small { color: #cdb6d6; font-size: .8rem; }
-    .sair { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; color: #fff; background: rgba(255, 255, 255, .1); border-color: transparent; }
-    .sair:hover { background: rgba(255, 255, 255, .22); border-color: transparent; }
+    .quem small { color: var(--texto-suave); font-size: .8rem; }
+    .sair { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--creme); background: rgba(239, 228, 207, .08); border-color: transparent; }
+    .sair:hover { background: rgba(239, 228, 207, .16); border-color: transparent; }
 
     main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: .75rem .75rem 2.5rem; }
 
-    /* celular e tablet: a barra vira uma pílula fixa na base */
+    /* celular e tablet: a barra vira uma faixa fixa na base */
     @media (max-width: 900px) {
       .app { flex-direction: column; padding: .9rem .9rem 6.5rem; }
       .lateral {
         position: fixed; z-index: 30; top: auto; left: .75rem; right: .75rem; bottom: .75rem; width: auto; height: auto;
-        flex-direction: row; align-items: center; gap: .25rem; padding: .45rem; border-radius: 999px;
+        flex-direction: row; align-items: center; gap: .25rem; padding: .45rem; border-radius: 18px;
       }
       .marca, .quem { display: none; }
       nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: .15rem; }
-      nav a { flex: none; flex-direction: column; gap: .1rem; padding: .45rem .8rem; border-radius: 22px; font-size: .7rem; }
+      nav a { flex: none; flex-direction: column; gap: .1rem; padding: .45rem .8rem; border-radius: var(--raio-m); font-size: .7rem; }
+      nav a.ativo { box-shadow: inset 0 -3px 0 var(--latao); }
       .perfil { flex: none; padding: 0; background: none; }
       .avatar { display: none; }
       main { padding: .25rem 0 0; }
@@ -116,8 +110,8 @@ export class ShellComponent implements OnInit {
     { rota: '/dashboard', rotulo: 'Painel', icone: 'painel', acesso: 'equipe' },
     { rota: '/agenda', rotulo: 'Agenda', icone: 'agenda', acesso: 'equipe' },
     { rota: '/clientes', rotulo: 'Clientes', icone: 'clientes', acesso: 'equipe' },
-    { rota: '/fichas-tecnicas', rotulo: 'Fichas técnicas', icone: 'fichas', acesso: 'equipe' },
-    { rota: '/profissionais', rotulo: 'Profissionais', icone: 'profissionais', acesso: 'equipe' },
+    { rota: '/fichas-tecnicas', rotulo: 'Fichas', icone: 'fichas', acesso: 'equipe' },
+    { rota: '/profissionais', rotulo: 'Barbeiros', icone: 'profissionais', acesso: 'equipe' },
     { rota: '/servicos', rotulo: 'Serviços', icone: 'servicos', acesso: 'equipe' },
     { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque', acesso: 'equipe' },
     { rota: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro', acesso: 'admin' },
@@ -139,5 +133,5 @@ export class ShellComponent implements OnInit {
 
 
   inicial = computed(() => (this.auth.sessao()?.nome ?? '?').trim().charAt(0).toUpperCase());
-  papel = computed(() => (this.auth.isAdmin() ? 'Administradora' : this.auth.temPerfil('PROFISSIONAL') ? 'Profissional' : 'Cliente'));
+  papel = computed(() => (this.auth.isAdmin() ? 'Administrador' : this.auth.temPerfil('PROFISSIONAL') ? 'Barbeiro' : 'Cliente'));
 }

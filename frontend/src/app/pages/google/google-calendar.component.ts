@@ -24,7 +24,7 @@ const RESULTADOS: Record<string, { ok: boolean; texto: string }> = {
     <header class="topo">
       <div>
         <h1>Google Agenda</h1>
-        <p class="sub">Cada profissional conecta a própria conta Google e os atendimentos aparecem na agenda dela.</p>
+        <p class="sub">Cada barbeiro conecta a própria conta Google e os atendimentos aparecem na agenda dele.</p>
       </div>
     </header>
 
@@ -71,14 +71,14 @@ const RESULTADOS: Record<string, { ok: boolean; texto: string }> = {
       } @empty {
         <div class="card vazio">
           @if (auth.isAdmin()) { Nenhuma profissional ativa cadastrada. }
-          @else { Sua conta ainda não está vinculada a uma profissional. Peça à administradora para vincular em Usuários. }
+          @else { Sua conta ainda não está vinculada a um barbeiro. Peça ao administrador para vincular em Usuários. }
         </div>
       }
 
       <div class="card">
         <h2>Como funciona</h2>
         <ul>
-          <li>Ao agendar, remarcar ou trocar a profissional, o evento é criado ou atualizado no Google Agenda dela.</li>
+          <li>Ao agendar, remarcar ou trocar o barbeiro, o evento é criado ou atualizado no Google Agenda dele.</li>
           <li>Cancelamentos e faltas removem o evento; ao reativar o agendamento, ele volta.</li>
           <li>Compromissos já marcados no Google (com horário, não “livres”) bloqueiam o horário, a menos que o agendamento seja um encaixe. Eventos de dia inteiro são ignorados.</li>
           <li>Se o Google estiver fora do ar, o agendamento é salvo normalmente; use “Sincronizar agora” depois.</li>
@@ -91,7 +91,7 @@ const RESULTADOS: Record<string, { ok: boolean; texto: string }> = {
     .conexao { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; }
     .conexao h2 { margin-bottom: .4rem; }
     .botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
-    code { background: var(--lilas-claro); padding: .1rem .45rem; border-radius: 8px; word-break: break-all; }
+    code { background: var(--azul-claro); padding: .1rem .45rem; border-radius: 8px; word-break: break-all; }
     ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
   `],
 })

@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "lumina-erp": {
+    "seu-barbeiro": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",
@@ -12,13 +12,19 @@
         "build": {
           "builder": "@angular-devkit/build-angular:application",
           "options": {
-            "outputPath": "dist/lumina-erp",
+            "outputPath": "dist/seu-barbeiro",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              }
+            ],
             "styles": [
               "src/styles.css"
             ]
@@ -57,10 +63,10 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "lumina-erp:build:production"
+              "buildTarget": "seu-barbeiro:build:production"
             },
             "development": {
-              "buildTarget": "lumina-erp:build:development"
+              "buildTarget": "seu-barbeiro:build:development"
             }
           },
           "defaultConfiguration": "development"

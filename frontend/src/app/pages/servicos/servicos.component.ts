@@ -35,7 +35,7 @@ interface FormServico {
         <h2>{{ f.id ? 'Editar' : 'Novo' }} serviço</h2>
         <div class="form-grid">
           <div class="campo"><label for="sv-nome">Nome *</label><input id="sv-nome" name="nome" [(ngModel)]="f.nome" required></div>
-          <div class="campo"><label for="sv-cat">Categoria</label><input id="sv-cat" name="categoria" [(ngModel)]="f.categoria" placeholder="Cabelo, unhas…"></div>
+          <div class="campo"><label for="sv-cat">Categoria</label><input id="sv-cat" name="categoria" [(ngModel)]="f.categoria" placeholder="Corte, barba, combos…"></div>
           <div class="campo"><label for="sv-dur">Duração (min) *</label><input id="sv-dur" type="number" name="dur" min="5" step="5" [(ngModel)]="f.duracaoMinutos" required></div>
           <div class="campo"><label for="sv-preco">Preço (R$) *</label><input id="sv-preco" type="number" name="preco" min="0" step="0.01" [(ngModel)]="f.preco" required></div>
         </div>

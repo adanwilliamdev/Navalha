@@ -31,8 +31,10 @@ export interface CrudConfig {
   campos: Campo[];
   colunas: Coluna[];
   busca?: boolean;
-  /** Apenas ADMINISTRADORA cria/edita (a exclusão é sempre só da administradora). */
+  /** Apenas ADMINISTRADOR cria/edita (a exclusão é sempre só do administrador). */
   escritaSomenteAdmin?: boolean;
+  /** Usa "Nova/esta" no lugar de "Novo/este" nos títulos e confirmações. */
+  feminino?: boolean;
   acoes?: AcaoExtra[];
 }
 
@@ -54,26 +56,29 @@ export const CLIENTES: CrudConfig = {
 };
 
 export const FICHAS: CrudConfig = {
-  titulo: 'Fichas técnicas', singular: 'ficha técnica', url: `${API}/fichas-tecnicas`,
+  titulo: 'Fichas', singular: 'ficha do cliente', feminino: true, url: `${API}/fichas-tecnicas`,
   campos: [
     { chave: 'cliente', rotulo: 'Cliente', tipo: 'select', obrigatorio: true, origem: { url: `${API}/clientes`, rotulo: 'nome' } },
-    { chave: 'tipo', rotulo: 'Tipo (cabelo, unhas…)', tipo: 'text' },
-    { chave: 'porosidade', rotulo: 'Porosidade', tipo: 'select', opcoes: [
-      { valor: '', rotulo: '—' }, { valor: 'BAIXA', rotulo: 'Baixa' }, { valor: 'MEDIA', rotulo: 'Média' }, { valor: 'ALTA', rotulo: 'Alta' }] },
+    { chave: 'estiloPreferido', rotulo: 'Estilo preferido (degradê, social, navalhado…)', tipo: 'text' },
+    { chave: 'tipoCabelo', rotulo: 'Tipo de cabelo', tipo: 'select', opcoes: [
+      { valor: '', rotulo: '—' }, { valor: 'Liso', rotulo: 'Liso' }, { valor: 'Ondulado', rotulo: 'Ondulado' },
+      { valor: 'Cacheado', rotulo: 'Cacheado' }, { valor: 'Crespo', rotulo: 'Crespo' }] },
+    { chave: 'barba', rotulo: 'Barba (modelo e medida)', tipo: 'text' },
     { chave: 'alergias', rotulo: 'Alergias', tipo: 'text' },
-    { chave: 'historicoQuimicas', rotulo: 'Histórico de químicas', tipo: 'textarea' },
+    { chave: 'historicoCortes', rotulo: 'Histórico de cortes (máquina, pente, tesoura)', tipo: 'textarea' },
     { chave: 'observacoes', rotulo: 'Observações', tipo: 'textarea' },
   ],
   colunas: [
     { rotulo: 'Cliente', valor: f => f.cliente?.nome ?? '' },
-    { rotulo: 'Tipo', valor: f => f.tipo ?? '' },
-    { rotulo: 'Porosidade', valor: f => f.porosidade ?? '' },
+    { rotulo: 'Estilo', valor: f => f.estiloPreferido ?? '' },
+    { rotulo: 'Cabelo', valor: f => f.tipoCabelo ?? '' },
+    { rotulo: 'Barba', valor: f => f.barba ?? '' },
     { rotulo: 'Alergias', valor: f => f.alergias ?? '' },
   ],
 };
 
 export const PROFISSIONAIS: CrudConfig = {
-  titulo: 'Profissionais', singular: 'profissional', url: `${API}/profissionais`, escritaSomenteAdmin: true,
+  titulo: 'Barbeiros', singular: 'barbeiro', url: `${API}/profissionais`, escritaSomenteAdmin: true,
   campos: [
     { chave: 'nome', rotulo: 'Nome', tipo: 'text', obrigatorio: true },
     { chave: 'especialidade', rotulo: 'Especialidade', tipo: 'text' },

@@ -30,7 +30,7 @@ import { API } from '../../core/api';
         </div>
         <div class="numero">
           <strong>{{ d.clientesAtivos }}</strong>
-          <span>{{ d.clientesAtivos === 1 ? 'cliente ativa' : 'clientes ativas' }}</span>
+          <span>{{ d.clientesAtivos === 1 ? 'cliente ativo' : 'clientes ativos' }}</span>
         </div>
         @if (d.receitaMes !== null) {
           <div class="numero">
@@ -80,31 +80,31 @@ import { API } from '../../core/api';
   `,
   styles: [`
     .atalho {
-      display: inline-flex; padding: .65rem 1.3rem; border-radius: 999px; font-weight: 600; text-decoration: none;
-      color: #fff; background: linear-gradient(135deg, #d6346f, #a31f56); box-shadow: 0 12px 26px -12px rgba(199, 45, 107, .8);
+      display: inline-flex; padding: .65rem 1.3rem; border-radius: var(--raio-m); font-weight: 600; text-decoration: none;
+      color: #1b1408; background: linear-gradient(180deg, #d8b072, #c09550); box-shadow: 0 10px 24px -14px rgba(201, 160, 95, .7);
       transition: transform .2s, filter .2s;
     }
     .atalho:hover { transform: translateY(-1px); filter: brightness(1.07); }
 
     /* resumo em um painel só, separado por fios, em vez de três cartões iguais */
-    .numeros { display: flex; flex-wrap: wrap; padding: 0; margin-bottom: 1.25rem; overflow: hidden; border-radius: 34px 12px 34px 12px; }
+    .numeros { display: flex; flex-wrap: wrap; padding: 0; margin-bottom: 1.25rem; overflow: hidden; border-radius: var(--raio-g); }
     .numero { flex: 1 1 200px; padding: 1.5rem 1.75rem; display: flex; flex-direction: column; gap: .15rem; }
-    .numero + .numero { border-left: 1.5px dashed rgba(199, 45, 107, .22); }
-    .numero strong { font-family: var(--fonte-titulo); font-variation-settings: 'SOFT' 100; font-size: clamp(1.9rem, 3vw, 2.5rem); font-weight: 500; line-height: 1.1; color: var(--rosa-forte); }
+    .numero + .numero { border-left: 1.5px dashed rgba(201, 160, 95, .22); }
+    .numero strong { font-family: var(--fonte-titulo); font-size: clamp(2.5rem, 4vw, 3.3rem); font-weight: 600; line-height: 1; color: var(--latao-forte); }
     .numero span { color: var(--texto-suave); }
 
     /* linha do tempo: a ordem cronológica é a informação */
     .fio { list-style: none; margin: 0; padding: 0 0 0 1.6rem; position: relative; display: flex; flex-direction: column; gap: 1.1rem; }
-    .fio::before { content: ''; position: absolute; left: .4rem; top: .5rem; bottom: .5rem; width: 2px; border-radius: 2px; background: linear-gradient(var(--rosa-claro), var(--lilas-claro)); }
+    .fio::before { content: ''; position: absolute; left: .4rem; top: .5rem; bottom: .5rem; width: 2px; border-radius: 2px; background: rgba(201, 160, 95, .3); }
     .fio li { position: relative; display: flex; flex-direction: column; }
-    .fio li:not(.vazio)::before { content: ''; position: absolute; left: -1.62rem; top: .4rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--rosa); box-shadow: 0 0 0 4px var(--rosa-claro); }
-    .fio time { font-size: .85rem; font-weight: 600; color: var(--rosa-forte); }
+    .fio li:not(.vazio)::before { content: ''; position: absolute; left: -1.62rem; top: .4rem; width: .8rem; height: .8rem; border-radius: 50%; background: var(--latao); box-shadow: 0 0 0 4px var(--latao-claro); }
+    .fio time { font-size: .85rem; font-weight: 600; color: var(--latao-forte); }
     .fio li.vazio { padding: .5rem 0; text-align: left; }
     .fio li.vazio::before { display: none; }
 
     .niveis { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.1rem; }
-    .barra { height: .55rem; margin-top: .5rem; border-radius: 999px; background: var(--pessego); overflow: hidden; }
-    .barra i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e0487f, #f58bb1); }
+    .barra { height: .55rem; margin-top: .5rem; border-radius: 999px; background: var(--aviso-claro); overflow: hidden; }
+    .barra i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--bordo), var(--aviso)); }
     .niveis .vazio { text-align: left; padding: .5rem 0; }
   `],
 })
@@ -113,7 +113,7 @@ export class DashboardComponent {
   d = signal<Dashboard | null>(null);
   erro = signal('');
 
-  readonly primeiroNome = (this.auth.sessao()?.nome ?? '').trim().split(/\s+/)[0] || 'bem-vinda';
+  readonly primeiroNome = (this.auth.sessao()?.nome ?? '').trim().split(/\s+/)[0] || 'bem-vindo';
   readonly saudacao = (() => {
     const h = new Date().getHours();
     return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';

@@ -1,4 +1,4 @@
-export type Perfil = 'ADMINISTRADORA' | 'PROFISSIONAL' | 'CLIENTE';
+export type Perfil = 'ADMINISTRADOR' | 'PROFISSIONAL' | 'CLIENTE';
 export type StatusAgendamento = 'AGENDADO' | 'CONFIRMADO' | 'CONCLUIDO' | 'CANCELADO' | 'FALTOU';
 
 export interface Sessao { token: string; nome: string; email: string; perfis: Perfil[]; }

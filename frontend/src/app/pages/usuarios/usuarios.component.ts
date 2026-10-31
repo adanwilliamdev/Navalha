@@ -8,9 +8,9 @@ import { API } from '../../core/api';
 import { IconeComponent } from '../../shared/icone.component';
 
 const PERFIS: { valor: Perfil; rotulo: string; descricao: string }[] = [
-  { valor: 'ADMINISTRADORA', rotulo: 'Administradora', descricao: 'Acesso total: financeiro, usuários, cadastros e exclusões.' },
-  { valor: 'PROFISSIONAL', rotulo: 'Profissional', descricao: 'Agenda, clientes, fichas e estoque. Pode conectar o próprio Google Agenda.' },
-  { valor: 'CLIENTE', rotulo: 'Cliente', descricao: 'Reservado ao futuro portal da cliente: por enquanto só acessa "Minha conta".' },
+  { valor: 'ADMINISTRADOR', rotulo: 'Administrador', descricao: 'Acesso total: financeiro, usuários, cadastros e exclusões.' },
+  { valor: 'PROFISSIONAL', rotulo: 'Barbeiro', descricao: 'Agenda, clientes, fichas e estoque. Pode conectar o próprio Google Agenda.' },
+  { valor: 'CLIENTE', rotulo: 'Cliente', descricao: 'Reservado ao futuro portal do cliente: por enquanto só acessa "Minha conta".' },
 ];
 
 interface FormUsuario {
@@ -63,17 +63,17 @@ interface FormUsuario {
 
         @if (f.perfis.PROFISSIONAL) {
           <div class="campo">
-            <label for="u-prof">Vincular à profissional</label>
+            <label for="u-prof">Vincular ao barbeiro</label>
             <select id="u-prof" name="profissionalId" [(ngModel)]="f.profissionalId">
               <option [ngValue]="null">Sem vínculo</option>
               @for (o of livres(opcoes().profissionais, f.id); track o.id) { <option [ngValue]="o.id">{{ o.nome }}</option> }
             </select>
-            <p class="suave">O vínculo permite que ela conecte o próprio Google Agenda.</p>
+            <p class="suave">O vínculo permite que ele conecte o próprio Google Agenda.</p>
           </div>
         }
         @if (f.perfis.CLIENTE) {
           <div class="campo">
-            <label for="u-cli">Vincular à cliente</label>
+            <label for="u-cli">Vincular ao cliente</label>
             <select id="u-cli" name="clienteId" [(ngModel)]="f.clienteId">
               <option [ngValue]="null">Sem vínculo</option>
               @for (o of livres(opcoes().clientes, f.id); track o.id) { <option [ngValue]="o.id">{{ o.nome }}</option> }
@@ -110,7 +110,7 @@ interface FormUsuario {
             <tr>
               <td><div class="ident"><span class="inicial" [attr.data-tom]="n % 4">{{ u.nome.charAt(0).toUpperCase() }}</span><strong>{{ u.nome }}</strong></div></td>
               <td>{{ u.email }}</td>
-              <td>@for (p of u.perfis; track p) { <span class="badge" [class.ok]="p === 'ADMINISTRADORA'">{{ rotuloPerfil(p) }}</span>{{ ' ' }} }</td>
+              <td>@for (p of u.perfis; track p) { <span class="badge" [class.ok]="p === 'ADMINISTRADOR'">{{ rotuloPerfil(p) }}</span>{{ ' ' }} }</td>
               <td>{{ u.profissionalNome || u.clienteNome || '—' }}</td>
               <td><span class="badge" [class.ok]="u.ativo" [class.aviso]="!u.ativo">{{ u.ativo ? 'Ativo' : 'Inativo' }}</span></td>
               <td class="acoes-celula">
@@ -128,10 +128,10 @@ interface FormUsuario {
     .perfis { display: grid; gap: .6rem; margin-bottom: 1.1rem; }
     .perfil-opcao {
       display: flex; align-items: flex-start; gap: .75rem; padding: .8rem 1rem; margin: 0; cursor: pointer;
-      border: 1.5px solid rgba(142, 111, 216, .26); border-radius: 18px; background: rgba(255, 255, 255, .7);
+      border: 1.5px solid rgba(201, 160, 95, .26); border-radius: var(--raio-m); background: var(--couro);
       font-weight: 500;
     }
-    .perfil-opcao.marcado { border-color: var(--rosa); background: var(--rosa-bruma); }
+    .perfil-opcao.marcado { border-color: var(--latao); background: var(--latao-bruma); }
     .perfil-opcao input { margin-top: .2rem; }
     .perfil-opcao span { display: flex; flex-direction: column; }
     .perfil-opcao small { color: var(--texto-suave); font-weight: 400; }
@@ -175,7 +175,7 @@ export class UsuariosComponent implements OnInit {
     this.redefinir.set(null);
     this.form.set({
       nome: '', email: '', telefone: '', senha: '', ativo: true,
-      perfis: { ADMINISTRADORA: false, PROFISSIONAL: true, CLIENTE: false },
+      perfis: { ADMINISTRADOR: false, PROFISSIONAL: true, CLIENTE: false },
       profissionalId: null, clienteId: null,
     });
   }
@@ -186,7 +186,7 @@ export class UsuariosComponent implements OnInit {
     this.form.set({
       id: u.id, emailOriginal: u.email, nome: u.nome, email: u.email, telefone: u.telefone ?? '', senha: '', ativo: u.ativo,
       perfis: {
-        ADMINISTRADORA: u.perfis.includes('ADMINISTRADORA'),
+        ADMINISTRADOR: u.perfis.includes('ADMINISTRADOR'),
         PROFISSIONAL: u.perfis.includes('PROFISSIONAL'),
         CLIENTE: u.perfis.includes('CLIENTE'),
       },

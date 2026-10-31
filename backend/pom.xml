@@ -9,11 +9,11 @@
         <version>3.3.5</version>
         <relativePath/>
     </parent>
-    <groupId>com.lumina</groupId>
-    <artifactId>lumina-erp</artifactId>
+    <groupId>com.seubarbeiro</groupId>
+    <artifactId>seu-barbeiro</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>Lumina ERP</name>
-    <description>ERP para saloes de beleza e nail designers</description>
+    <name>Seu Barbeiro</name>
+    <description>ERP para barbearias: agenda, clientes, estoque e financeiro</description>
     <properties>
         <java.version>17</java.version>
     </properties>

@@ -1,7 +1,7 @@
 -- Gerenciamento de usuários pela interface: usuários podem ser desativados sem perder histórico.
 ALTER TABLE usuarios ADD COLUMN ativo BOOLEAN NOT NULL DEFAULT TRUE;
 
--- Um usuário só pode estar vinculado a uma profissional e a uma cliente.
+-- Um usuário só pode estar vinculado a uma profissional e a um cliente.
 CREATE UNIQUE INDEX uq_profissionais_usuario ON profissionais(usuario_id) WHERE usuario_id IS NOT NULL;
 CREATE UNIQUE INDEX uq_clientes_usuario ON clientes(usuario_id) WHERE usuario_id IS NOT NULL;
 

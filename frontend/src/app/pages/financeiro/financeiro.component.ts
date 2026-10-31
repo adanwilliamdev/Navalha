@@ -96,23 +96,23 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
   `,
   styles: [`
     /* o saldo é o destaque; entrou e saiu ficam em segundo plano */
-    .caixa { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 0; padding: 0; overflow: hidden; border-radius: 34px 12px 34px 12px; margin-bottom: 1.25rem; }
+    .caixa { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 0; padding: 0; overflow: hidden; border-radius: var(--raio-g); margin-bottom: 1.25rem; }
     .valor-caixa { display: flex; flex-direction: column; gap: .2rem; padding: 1.5rem 1.75rem; }
-    .valor-caixa + .valor-caixa { border-left: 1.5px dashed rgba(199, 45, 107, .22); }
+    .valor-caixa + .valor-caixa { border-left: 1.5px dashed rgba(201, 160, 95, .22); }
     .valor-caixa span { color: var(--texto-suave); }
-    .valor-caixa strong { font-family: var(--fonte-titulo); font-variation-settings: 'SOFT' 100; font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.15; }
-    .entrou strong { color: var(--salvia); }
+    .valor-caixa strong { font-family: var(--fonte-titulo); font-weight: 600; font-size: clamp(2rem, 3vw, 2.6rem); line-height: 1.05; }
+    .entrou strong { color: var(--ok); }
     .saiu strong { color: var(--erro); }
-    .saldo { background: linear-gradient(135deg, var(--rosa-bruma), var(--lilas-claro)); }
-    .saldo strong { color: var(--rosa-forte); font-size: clamp(1.9rem, 3vw, 2.6rem); }
-    @media (max-width: 760px) { .caixa { grid-template-columns: 1fr; } .valor-caixa + .valor-caixa { border-left: 0; border-top: 1.5px dashed rgba(199, 45, 107, .22); } }
+    .saldo { background: var(--latao-bruma); }
+    .saldo strong { color: var(--latao-forte); font-size: clamp(2.5rem, 4vw, 3.3rem); }
+    @media (max-width: 760px) { .caixa { grid-template-columns: 1fr; } .valor-caixa + .valor-caixa { border-left: 0; border-top: 1.5px dashed rgba(201, 160, 95, .22); } }
 
     .comissoes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
-    .comissoes li { display: flex; align-items: center; gap: .85rem; padding: .6rem .8rem .6rem .6rem; border-radius: 22px; background: rgba(255, 255, 255, .7); }
+    .comissoes li { display: flex; align-items: center; gap: .85rem; padding: .6rem .8rem .6rem .6rem; border-radius: var(--raio-m); background: var(--couro); }
     .comissoes .vazio { justify-content: center; }
-    .soma { font-weight: 700; color: var(--rosa-forte); }
+    .soma { font-weight: 700; color: var(--latao-forte); }
     .val { font-weight: 600; white-space: nowrap; }
-    .val.RECEITA { color: var(--salvia); }
+    .val.RECEITA { color: var(--ok); }
     .val.DESPESA { color: var(--erro); }
   `],
 })
