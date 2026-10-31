@@ -14,7 +14,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
     <div class="app">
       <aside class="lateral">
         <a class="marca" routerLink="/dashboard" aria-label="Seu Barbeiro, ir para o painel">
-          <app-logo [tamanho]="38" />
+          <app-logo [tamanho]="36" />
         </a>
 
         <nav aria-label="Principal">
@@ -46,55 +46,57 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
   styles: [`
     .app { display: flex; min-height: 100vh; }
 
-    /* barra lateral em marinho de letreiro, encostada na borda */
+    /* barra lateral em marinho */
     .lateral {
-      position: sticky; top: 0; flex: none; width: 250px; height: 100vh;
-      display: flex; flex-direction: column; gap: 1.75rem; padding: 1.6rem 0 1rem;
-      color: var(--papel); overflow: hidden; background: var(--marinho);
+      position: sticky; top: 0; flex: none; width: 248px; height: 100vh;
+      display: flex; flex-direction: column; gap: 1.5rem; padding: 1.4rem .85rem 1rem;
+      color: var(--marinho-txt); overflow: hidden; background: var(--marinho);
     }
-    .marca { display: flex; align-items: center; padding: 0 1.4rem; color: #fff; text-decoration: none; }
+    .marca { display: flex; align-items: center; padding: 0 .55rem; color: #fff; text-decoration: none; }
 
     nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; scrollbar-width: none; }
     nav a {
-      position: relative; display: flex; align-items: center; gap: .85rem; padding: .7rem 1.4rem .7rem 1.6rem;
-      color: var(--niquel); text-decoration: none; font-weight: 550; transition: background .15s, color .15s;
+      position: relative; display: flex; align-items: center; gap: .8rem; padding: .6rem .75rem;
+      border-radius: var(--raio-m); color: var(--marinho-txt); text-decoration: none; font-size: .9rem; font-weight: 500;
+      transition: background .15s, color .15s;
     }
-    nav a:hover { background: var(--marinho-2); color: #fff; }
-    nav a.ativo { color: #fff; font-weight: 700; background: var(--marinho-2); }
-    /* o poste marca onde você está */
+    nav a:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+    /* item ativo: pílula suave + indicador âmbar na lateral */
+    nav a.ativo { color: #fff; background: rgba(255, 255, 255, .1); }
     nav a.ativo::before {
-      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .55rem;
-      background: var(--poste); background-size: 67.88px 67.88px;
+      content: ''; position: absolute; left: -.85rem; top: 22%; bottom: 22%; width: 3px;
+      border-radius: 0 3px 3px 0; background: var(--acento);
     }
-    nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: #fff; outline-offset: -3px; }
+    nav a.ativo app-icone { color: var(--acento); }
+    nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: var(--acento); outline-offset: -2px; }
 
-    .perfil { display: flex; align-items: center; gap: .7rem; margin: 0 .8rem; padding: .7rem .6rem; border-top: 1px solid var(--marinho-3); }
+    .perfil { display: flex; align-items: center; gap: .7rem; padding: .75rem .55rem 0; border-top: 1px solid rgba(255, 255, 255, .08); }
     .avatar {
-      flex: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
-      border-radius: var(--raio-m); background: var(--papel); color: var(--marinho);
-      font-size: 1.2rem; font-weight: 800; font-stretch: 125%;
+      flex: none; width: 2.25rem; height: 2.25rem; display: grid; place-items: center;
+      border-radius: 50%; background: var(--acento); color: var(--marinho);
+      font-size: .95rem; font-weight: 700;
     }
     .quem { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
-    .quem strong { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .quem small { color: var(--niquel); font-size: .8rem; }
-    .sair { flex: none; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--papel); background: transparent; border-color: var(--marinho-3); }
-    .sair:hover { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+    .quem strong { font-size: .875rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quem small { color: var(--marinho-txt); font-size: .75rem; }
+    .sair { flex: none; width: 2.25rem; height: 2.25rem; padding: 0; color: var(--marinho-txt); background: transparent; border-color: transparent; box-shadow: none; }
+    .sair:hover { background: rgba(255, 255, 255, .1); border-color: transparent; color: #fff; }
 
-    main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 2.25rem 2rem 3rem; }
+    main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 2rem 2rem 3rem; }
 
     /* celular e tablet: a barra vira uma faixa fixa na base */
     @media (max-width: 900px) {
-      .app { flex-direction: column; padding-bottom: 5.5rem; }
+      .app { flex-direction: column; padding-bottom: 5rem; }
       .lateral {
         position: fixed; z-index: 30; top: auto; left: 0; right: 0; bottom: 0; width: auto; height: auto;
-        flex-direction: row; align-items: center; gap: .25rem; padding: .35rem .5rem;
-        border-top: 3px solid var(--vermelho);
+        flex-direction: row; align-items: center; gap: .25rem; padding: .4rem .5rem;
+        border-top: 1px solid rgba(255, 255, 255, .08);
       }
       .marca, .quem { display: none; }
       nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: .15rem; }
-      nav a { flex: none; flex-direction: column; gap: .1rem; padding: .45rem .8rem; border-radius: var(--raio-m); font-size: .7rem; }
-      nav a.ativo::before { top: auto; bottom: 0; left: .5rem; right: .5rem; width: auto; height: .3rem; }
-      .perfil { flex: none; padding: 0; margin: 0; border: 0; }
+      nav a { flex: none; flex-direction: column; gap: .1rem; padding: .4rem .75rem; font-size: .68rem; }
+      nav a.ativo::before { top: 0; bottom: auto; left: 25%; right: 25%; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
+      .perfil { flex: none; padding: 0; border: 0; }
       .avatar { display: none; }
       main { padding: 1.4rem 1rem 1rem; }
     }

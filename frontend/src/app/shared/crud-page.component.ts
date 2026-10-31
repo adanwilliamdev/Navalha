@@ -101,8 +101,12 @@ type Opcao = { valor: string | number; rotulo: string };
               </td>
             </tr>
           } @empty {
-            <tr><td [attr.colspan]="cfg.colunas.length + 1">
-              Nenhum registro por aqui ainda.@if (podeEscrever()) { Use “Novo {{ cfg.singular }}” para começar. }
+            <tr><td [attr.colspan]="cfg.colunas.length + 1" class="celula-vazia">
+              <div class="estado-vazio">
+                <span class="ico"><app-icone nome="caixa-vazia" /></span>
+                <strong>Nenhum registro por aqui ainda</strong>
+                @if (podeEscrever()) { <p>Use “{{ cfg.feminino ? 'Nova' : 'Novo' }} {{ cfg.singular }}” para começar.</p> }
+              </div>
             </td></tr>
           }
         </tbody>
@@ -111,8 +115,8 @@ type Opcao = { valor: string | number; rotulo: string };
   `,
   styles: [`
     .busca { position: relative; display: block; margin: 0; }
-    .busca app-icone { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--azul-texto); pointer-events: none; }
-    .busca input { padding-left: 2.8rem; min-width: 14rem; }
+    .busca app-icone { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--texto-suave); pointer-events: none; }
+    .busca input { padding-left: 2.5rem; min-width: 14rem; }
     .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   `],
 })

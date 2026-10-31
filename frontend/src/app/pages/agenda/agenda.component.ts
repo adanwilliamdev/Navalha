@@ -96,32 +96,37 @@ function hoje(): string {
           </div>
         </li>
       } @empty {
-        <li class="vazio">Nenhum atendimento neste dia. Use “Agendar” para marcar o primeiro.</li>
+        <li class="atend estado-vazio">
+          <span class="ico"><app-icone nome="agenda" /></span>
+          <strong>Nenhum atendimento neste dia</strong>
+          <p>Use “Agendar” para marcar o primeiro horário.</p>
+        </li>
       }
     </ul>
   `,
   styles: [`
-    /* a agenda é um livro de horários: linhas pautadas, hora à esquerda */
-    .livro { list-style: none; margin: 0; padding: 0; background: var(--ladrilho); border: 1px solid var(--linha); border-top: 3px solid var(--marinho); border-radius: 0 0 var(--raio-g) var(--raio-g); }
+    /* a agenda é uma lista de horários: linhas finas, hora à esquerda */
+    .livro { list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra); }
     .atend {
-      position: relative; display: grid; grid-template-columns: 6.2rem 1fr auto auto; align-items: center; gap: 1.1rem;
-      padding: 1rem 1.25rem 1rem 1.4rem; border-top: 1px solid var(--linha); transition: background .15s;
+      position: relative; display: grid; grid-template-columns: 6rem 1fr auto auto; align-items: center; gap: 1.1rem;
+      padding: 1rem 1.25rem 1rem 1.4rem; border-top: 1px solid #f1f5f9; transition: background .15s;
     }
     .atend:first-child { border-top: 0; }
-    .atend:hover { background: var(--ladrilho-2); }
+    .atend:hover { background: var(--fundo); }
     .atend.apagado { opacity: .6; }
     .atend.apagado .quem h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
-    .atend.agora { background: var(--vermelho-bruma); }
-    .atend.agora::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .4rem; background: var(--poste); background-size: 67.88px 67.88px; }
-    .hora { display: flex; flex-direction: column; line-height: 1.1; }
-    .hora strong { font-size: 1.7rem; font-weight: 800; font-stretch: 118%; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-    .hora small { color: var(--suave-txt); font-size: .78rem; margin-top: .15rem; }
+    .atend.agora { background: var(--acento-bruma); }
+    .atend.agora::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--acento); }
+    .hora { display: flex; flex-direction: column; line-height: 1.15; }
+    .hora strong { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .hora small { color: var(--texto-suave); font-size: .75rem; margin-top: .15rem; }
     .quem h3 { margin-bottom: .1rem; }
     .marcas { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
     .botoes { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; }
-    .vazio { padding: 2.5rem 1rem; }
+    .atend.estado-vazio { display: flex; border: 0; }
+    .atend.estado-vazio:hover { background: transparent; }
     @media (max-width: 760px) {
-      .atend { grid-template-columns: 5.2rem 1fr; padding: .9rem 1rem .9rem 1.2rem; }
+      .atend { grid-template-columns: 5rem 1fr; padding: .9rem 1rem .9rem 1.2rem; }
       .marcas, .botoes { grid-column: 1 / -1; justify-content: flex-start; }
     }
   `],

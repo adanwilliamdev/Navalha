@@ -23,7 +23,7 @@ export interface ResumoFinanceiro { receitas: number; despesas: number; saldo: n
 export interface ComissaoResumo { profissionalId: number; profissional: string; total: number; }
 
 export interface Dashboard {
-  agendamentosHoje: number; clientesAtivos: number; receitaMes: number | null;
+  agendamentosHoje: number; clientesAtivos: number; receitaMes: number | null; receitaSerie: number[] | null;
   proximos: Agendamento[]; estoqueBaixo: Produto[];
 }
 

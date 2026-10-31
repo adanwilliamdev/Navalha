@@ -91,7 +91,7 @@ const RESULTADOS: Record<string, { ok: boolean; texto: string }> = {
     .conexao { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; }
     .conexao h2 { margin-bottom: .4rem; }
     .botoes { display: flex; flex-wrap: wrap; gap: .5rem; }
-    code { background: var(--azul-claro); padding: .1rem .45rem; border-radius: 8px; word-break: break-all; }
+    code { background: var(--superficie-2); padding: .1rem .45rem; border-radius: var(--raio-p); word-break: break-all; }
     ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
   `],
 })

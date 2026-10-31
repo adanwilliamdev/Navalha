@@ -2,31 +2,39 @@ import { Component, input } from '@angular/core';
 
 export type NomeIcone =
   | 'painel' | 'agenda' | 'clientes' | 'fichas' | 'profissionais' | 'servicos' | 'estoque' | 'financeiro'
-  | 'usuarios' | 'conta' | 'sincronizar' | 'sair' | 'mais' | 'esquerda' | 'direita' | 'busca';
+  | 'usuarios' | 'conta' | 'sincronizar' | 'sair' | 'mais' | 'esquerda' | 'direita' | 'busca'
+  | 'email' | 'cadeado' | 'alta' | 'baixa' | 'caixa-vazia' | 'relogio' | 'seta';
 
-/** Ícones de traço arredondado, herdam a cor do texto (currentColor). */
+/** Ícones no estilo Lucide (traço de 24px), herdam a cor do texto (currentColor). */
 @Component({
   selector: 'app-icone',
   standalone: true,
   template: `
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       @switch (nome()) {
-        @case ('painel') { <rect x="3" y="3" width="7" height="9" rx="2.5"/><rect x="14" y="3" width="7" height="5" rx="2.5"/><rect x="14" y="12" width="7" height="9" rx="2.5"/><rect x="3" y="16" width="7" height="5" rx="2.5"/> }
-        @case ('agenda') { <rect x="3" y="4.5" width="18" height="16.5" rx="5"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/> }
-        @case ('clientes') { <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.4-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18.5 14.9c1.7.7 2.8 2.3 3 4.1"/> }
-        @case ('fichas') { <path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h3"/> }
-        @case ('profissionais') { <rect x="8" y="5" width="8" height="14" rx="4"/><path d="M8 10.5l8-3M8 15.5l8-3"/><path d="M9.5 2.5h5M9.5 21.5h5"/> }
-        @case ('servicos') { <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.12 8.12 20 20M20 4 8.12 15.88"/> }
-        @case ('estoque') { <path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/> }
-        @case ('financeiro') { <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v14H6.5A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M19 9.5h-4a2 2 0 0 0 0 4h4"/> }
-        @case ('usuarios') { <path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6L12 3Z"/><circle cx="12" cy="10" r="2.3"/><path d="M8 16.2c.9-1.6 2.3-2.4 4-2.4s3.1.8 4 2.4"/> }
-        @case ('conta') { <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/> }
-        @case ('sincronizar') { <path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/> }
-        @case ('sair') { <path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/> }
-        @case ('mais') { <path d="M12 5v14M5 12h14"/> }
+        @case ('painel') { <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/> }
+        @case ('agenda') { <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/> }
+        @case ('clientes') { <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/> }
+        @case ('fichas') { <rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M12 11h4M12 16h4M8 11h.01M8 16h.01"/> }
+        @case ('profissionais') { <circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/> }
+        @case ('servicos') { <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/> }
+        @case ('estoque') { <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12M3.3 7l7.7 4.7a2 2 0 0 0 2 0L20.7 7M7.5 4.27l9 5.15"/> }
+        @case ('financeiro') { <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/> }
+        @case ('usuarios') { <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/> }
+        @case ('conta') { <circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/> }
+        @case ('sincronizar') { <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/> }
+        @case ('sair') { <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/> }
+        @case ('mais') { <path d="M5 12h14M12 5v14"/> }
         @case ('esquerda') { <path d="m15 18-6-6 6-6"/> }
         @case ('direita') { <path d="m9 18 6-6-6-6"/> }
-        @case ('busca') { <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/> }
+        @case ('busca') { <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/> }
+        @case ('email') { <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/> }
+        @case ('cadeado') { <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/> }
+        @case ('alta') { <path d="M16 7h6v6M22 7l-8.5 8.5-5-5L2 17"/> }
+        @case ('baixa') { <path d="M16 17h6v-6M22 17l-8.5-8.5-5 5L2 7"/> }
+        @case ('caixa-vazia') { <path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/> }
+        @case ('relogio') { <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/> }
+        @case ('seta') { <path d="M5 12h14M12 5l7 7-7 7"/> }
       }
     </svg>
   `,
