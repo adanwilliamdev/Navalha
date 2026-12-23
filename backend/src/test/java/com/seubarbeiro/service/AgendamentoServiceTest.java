@@ -30,7 +30,7 @@ class AgendamentoServiceTest {
 
     private AgendamentoRequest prepararCenario(boolean encaixe, long conflitos) {
         when(clientes.findById(1L)).thenReturn(Optional.of(Cliente.builder().id(1L).nome("Ana").build()));
-        when(profissionais.findById(2L)).thenReturn(Optional.of(
+        when(profissionais.travar(2L)).thenReturn(Optional.of(
                 Profissional.builder().id(2L).nome("Bia").comissaoPadrao(BigDecimal.valueOf(40)).build()));
         when(servicos.findById(3L)).thenReturn(Optional.of(
                 Servico.builder().id(3L).nome("Corte + barba").duracaoMinutos(60).preco(BigDecimal.valueOf(50)).build()));
@@ -58,12 +58,23 @@ class AgendamentoServiceTest {
         prepararCenario(false, 0);
         Agendamento a = service.criar(new AgendamentoRequest(1L, 2L, 3L, LocalDateTime.of(2026, 11, 2, 10, 0), false));
         a.setId(9L);
-        when(agendamentos.findById(9L)).thenReturn(Optional.of(a));
+        when(agendamentos.travar(9L)).thenReturn(Optional.of(a));
 
         service.mudarStatus(9L, Agendamento.Status.CONCLUIDO);
 
         verify(lancamentos, times(2)).save(any(Lancamento.class)); // receita + comissão (R$ 20,00)
         assertThrows(NegocioException.class, () -> service.mudarStatus(9L, Agendamento.Status.CANCELADO));
+    }
+
+    @Test
+    void canceladoNaoPodeSerConcluido() {
+        Agendamento a = service.criar(prepararCenario(false, 0));
+        a.setId(9L);
+        a.setStatus(Agendamento.Status.CANCELADO);
+        when(agendamentos.travar(9L)).thenReturn(Optional.of(a));
+
+        assertThrows(NegocioException.class, () -> service.mudarStatus(9L, Agendamento.Status.CONCLUIDO));
+        verify(lancamentos, never()).save(any());
     }
 
     @Test
@@ -96,7 +107,7 @@ class AgendamentoServiceTest {
         prepararCenario(false, 0);
         Agendamento a = service.criar(new AgendamentoRequest(1L, 2L, 3L, LocalDateTime.of(2026, 11, 2, 10, 0), false));
         a.setId(9L);
-        when(agendamentos.findById(9L)).thenReturn(Optional.of(a));
+        when(agendamentos.travar(9L)).thenReturn(Optional.of(a));
         reset(calendar);
 
         service.mudarStatus(9L, Agendamento.Status.CONFIRMADO);
