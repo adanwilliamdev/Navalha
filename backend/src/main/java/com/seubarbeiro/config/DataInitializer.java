@@ -23,6 +23,9 @@ public class DataInitializer {
                                           @Value("${seubarbeiro.admin.senha}") String senha) {
         return args -> {
             if (repo.count() > 0) return;
+            if (senha.length() < 8) {
+                throw new IllegalStateException("Defina SEUBARBEIRO_ADMIN_SENHA com pelo menos 8 caracteres.");
+            }
             repo.save(Usuario.builder()
                     .nome(nome).email(email).senha(encoder.encode(senha))
                     .perfis(Set.of(Usuario.Perfil.ADMINISTRADOR))
