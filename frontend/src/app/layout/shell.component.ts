@@ -114,6 +114,7 @@ export class ShellComponent implements OnInit {
     { rota: '/servicos', rotulo: 'Serviços', icone: 'servicos', acesso: 'equipe' },
     { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque', acesso: 'equipe' },
     { rota: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro', acesso: 'admin' },
+    { rota: '/horarios', rotulo: 'Horários', icone: 'agenda', acesso: 'equipe' },
     { rota: '/google-calendar', rotulo: 'Google Agenda', icone: 'sincronizar', acesso: 'equipe' },
     { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', acesso: 'admin' },
     { rota: '/conta', rotulo: 'Minha conta', icone: 'conta' },
