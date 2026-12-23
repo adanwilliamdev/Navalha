@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-/** Marca do Seu Barbeiro: monograma de tesoura em âmbar + nome. */
+/** Marca do Navalha: monograma de tesoura em âmbar + nome. */
 @Component({
   selector: 'app-logo',
   standalone: true,
@@ -12,7 +12,7 @@ import { Component, input } from '@angular/core';
         <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
       </g>
     </svg>
-    @if (texto()) { <span class="nome" [style.font-size.px]="tamanho() * .45">Seu Barbeiro</span> }
+    @if (texto()) { <span class="nome" [style.font-size.px]="tamanho() * .45">Navalha</span> }
   `,
   styles: [`
     :host { display: inline-flex; align-items: center; gap: .65rem; color: inherit; }
