@@ -29,11 +29,13 @@ public class AgendamentoService {
     private final ProdutoRepository produtos;
     private final LancamentoRepository lancamentos;
     private final GoogleCalendarService calendar;
+    private final HorarioService horarios;
 
     public AgendamentoService(AgendamentoRepository agendamentos, ClienteRepository clientes,
                               ProfissionalRepository profissionais, ServicoRepository servicos,
                               ProdutoRepository produtos, LancamentoRepository lancamentos,
-                              GoogleCalendarService calendar) {
+                              GoogleCalendarService calendar, HorarioService horarios) {
+        this.horarios = horarios;
         this.agendamentos = agendamentos;
         this.clientes = clientes;
         this.profissionais = profissionais;
@@ -136,6 +138,7 @@ public class AgendamentoService {
     }
 
     private void validarHorario(Agendamento a, Profissional prof, LocalDateTime inicio, LocalDateTime fim) {
+        horarios.validar(prof.getId(), inicio, fim);
         long conflitos = agendamentos.contarConflitos(prof.getId(), inicio, fim, INATIVOS,
                 a.getId() == null ? -1L : a.getId());
         if (conflitos > 0) {
