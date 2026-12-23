@@ -23,7 +23,7 @@ import { LogoComponent } from '../../shared/logo.component';
               <li><app-icone nome="financeiro" /> Comissões e caixa do mês</li>
             </ul>
           </div>
-          <small>© Seu Barbeiro</small>
+          <small>© Navalha</small>
         </div>
       </section>
 
