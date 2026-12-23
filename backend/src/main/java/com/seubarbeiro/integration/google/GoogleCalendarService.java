@@ -36,7 +36,7 @@ public class GoogleCalendarService {
 
     private static final Logger log = LoggerFactory.getLogger(GoogleCalendarService.class);
 
-    /** Propriedade privada gravada nos eventos criados pelo Seu Barbeiro, para não tratá-los como "compromisso externo". */
+    /** Propriedade privada gravada nos eventos criados pelo Navalha, para não tratá-los como "compromisso externo". */
     static final String MARCA_SEU_BARBEIRO = "seuBarbeiroAgendamentoId";
 
     private static final String AGENDA_PRINCIPAL = "primary";
@@ -60,7 +60,7 @@ public class GoogleCalendarService {
 
     /**
      * Há, na agenda Google do barbeiro, um compromisso com horário marcado que conflita com o intervalo?
-     * Eventos criados pelo Seu Barbeiro, cancelados, "livres" e de dia inteiro não bloqueiam. Se o Google estiver
+     * Eventos criados pelo Navalha, cancelados, "livres" e de dia inteiro não bloqueiam. Se o Google estiver
      * inacessível, responde false (não impede o agendamento).
      *
      * @param ignorarEventoId evento do próprio agendamento em edição (pode ser null)
@@ -173,7 +173,7 @@ public class GoogleCalendarService {
                     requisicao.setConnectTimeout(3000);
                     requisicao.setReadTimeout(5000);
                 })
-                        .setApplicationName("Seu Barbeiro")
+                        .setApplicationName("Navalha")
                         .build();
             } catch (IllegalStateException e) {
                 log.warn("Google Calendar: token ilegível para {} ({}). Reconexão necessária.",
@@ -196,7 +196,7 @@ public class GoogleCalendarService {
         String telefone = a.getCliente().getTelefone();
         if (telefone != null && !telefone.isBlank()) descricao.append("\nTelefone: ").append(telefone);
         if (Boolean.TRUE.equals(a.getEncaixe())) descricao.append("\nEncaixe (atendimento simultâneo)");
-        descricao.append("\n\nCriado pelo Seu Barbeiro");
+        descricao.append("\n\nCriado pelo Navalha");
 
         Event.ExtendedProperties extras = new Event.ExtendedProperties();
         extras.setPrivate(Map.of(MARCA_SEU_BARBEIRO, String.valueOf(a.getId())));
