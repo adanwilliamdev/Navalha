@@ -13,7 +13,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
   template: `
     <div class="app">
       <aside class="lateral">
-        <a class="marca" routerLink="/dashboard" aria-label="Seu Barbeiro, ir para o painel">
+        <a class="marca" routerLink="/dashboard" aria-label="Navalha, ir para o painel">
           <app-logo [tamanho]="36" />
         </a>
 
