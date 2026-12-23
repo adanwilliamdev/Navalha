@@ -16,13 +16,15 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+    private final com.seubarbeiro.security.LimiteLogin limite;
     private final UsuarioRepository usuarios;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
     private final UsuarioService usuarioService;
 
     public AuthController(UsuarioRepository usuarios, PasswordEncoder encoder, JwtService jwt,
-                          UsuarioService usuarioService) {
+                          UsuarioService usuarioService, com.seubarbeiro.security.LimiteLogin limite) {
+        this.limite = limite;
         this.usuarios = usuarios;
         this.encoder = encoder;
         this.jwt = jwt;
@@ -31,9 +33,16 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest req) {
+        if (limite.bloqueado(req.email())) {
+            throw new NegocioException("Muitas tentativas. Aguarde 15 minutos.", HttpStatus.TOO_MANY_REQUESTS);
+        }
         Usuario u = usuarios.findByEmailIgnoreCase(req.email())
                 .filter(x -> encoder.matches(req.senha(), x.getSenha()))
-                .orElseThrow(() -> new NegocioException("E-mail ou senha inválidos.", HttpStatus.UNAUTHORIZED));
+                .orElseThrow(() -> {
+                    limite.falhou(req.email());
+                    return new NegocioException("E-mail ou senha inválidos.", HttpStatus.UNAUTHORIZED);
+                });
+        limite.sucesso(req.email());
         if (!Boolean.TRUE.equals(u.getAtivo())) {
             throw new NegocioException("Usuário inativo. Fale com o administrador.", HttpStatus.UNAUTHORIZED);
         }
