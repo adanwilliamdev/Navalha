@@ -22,6 +22,7 @@ export const routes: Routes = [
           { path: 'clientes', data: { config: CLIENTES }, loadComponent: () => import('./shared/crud-page.component').then(m => m.CrudPageComponent) },
           { path: 'fichas-tecnicas', data: { config: FICHAS }, loadComponent: () => import('./shared/crud-page.component').then(m => m.CrudPageComponent) },
           { path: 'profissionais', data: { config: PROFISSIONAIS }, loadComponent: () => import('./shared/crud-page.component').then(m => m.CrudPageComponent) },
+          { path: 'horarios', loadComponent: () => import('./pages/horarios/horarios.component').then(m => m.HorariosComponent) },
           { path: 'servicos', loadComponent: () => import('./pages/servicos/servicos.component').then(m => m.ServicosComponent) },
           { path: 'estoque', data: { config: PRODUTOS }, loadComponent: () => import('./shared/crud-page.component').then(m => m.CrudPageComponent) },
           { path: 'google-calendar', loadComponent: () => import('./pages/google/google-calendar.component').then(m => m.GoogleCalendarComponent) },
