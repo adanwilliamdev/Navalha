@@ -39,7 +39,7 @@ function hoje(): string {
 
     @if (form(); as f) {
       <form class="card" (ngSubmit)="salvar()">
-        <h2>Novo agendamento</h2>
+        <h2>{{ editandoId ? 'Remarcar agendamento' : 'Novo agendamento' }}</h2>
         <div class="form-grid">
           <div class="campo"><label for="ag-cliente">Cliente *</label>
             <select id="ag-cliente" name="cliente" [(ngModel)]="f.clienteId" required>
@@ -60,10 +60,10 @@ function hoje(): string {
             <input id="ag-inicio" type="datetime-local" name="inicio" [(ngModel)]="f.inicio" required></div>
         </div>
         <div class="campo">
-          <label for="ag-encaixe"><input id="ag-encaixe" type="checkbox" name="encaixe" [(ngModel)]="f.encaixe"> Encaixe: permite atender junto com outro cliente da mesma profissional</label>
+          <label for="ag-encaixe"><input id="ag-encaixe" type="checkbox" name="encaixe" [(ngModel)]="f.encaixe"> Encaixe: permite atender junto com outro cliente do mesmo barbeiro</label>
         </div>
         <div class="form-acoes">
-          <button class="primario" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : 'Agendar' }}</button>
+          <button class="primario" [disabled]="salvando()">{{ salvando() ? 'Salvando…' : (editandoId ? 'Salvar' : 'Agendar') }}</button>
           <button type="button" (click)="form.set(null); erro.set('')">Cancelar</button>
         </div>
       </form>
@@ -89,9 +89,13 @@ function hoje(): string {
           <div class="botoes">
             @if (a.status === 'AGENDADO') { <button class="mini" (click)="status(a, 'CONFIRMADO')">Confirmar</button> }
             @if (a.status === 'AGENDADO' || a.status === 'CONFIRMADO') {
+              <button class="mini" (click)="editar(a)">Remarcar</button>
               <button class="mini primario" (click)="status(a, 'CONCLUIDO')">Concluir</button>
               <button class="mini" (click)="status(a, 'FALTOU')">Faltou</button>
               <button class="mini perigo" (click)="status(a, 'CANCELADO')">Cancelar</button>
+            }
+            @if (a.status === 'CANCELADO' || a.status === 'FALTOU') {
+              <button class="mini" (click)="status(a, 'AGENDADO')">Reativar</button>
             }
           </div>
         </li>
@@ -175,7 +179,17 @@ export class AgendaComponent implements OnInit {
     this.carregar();
   }
 
+  editandoId: number | null = null;
+
+  editar(a: Agendamento) {
+    this.erro.set('');
+    this.editandoId = a.id;
+    this.form.set({ clienteId: a.cliente.id!, profissionalId: a.profissional.id!, servicoId: a.servico.id!,
+      inicio: a.dataHoraInicio.slice(0, 16), encaixe: a.encaixe });
+  }
+
   novo() {
+    this.editandoId = null;
     this.erro.set('');
     this.form.set({ clienteId: null, profissionalId: this.filtroProfissional, servicoId: null, inicio: `${this.data}T09:00`, encaixe: false });
   }
@@ -186,13 +200,17 @@ export class AgendaComponent implements OnInit {
     const corpo: AgendamentoRequest = { ...f, clienteId: f.clienteId, profissionalId: f.profissionalId, servicoId: f.servicoId };
     this.salvando.set(true);
     this.erro.set('');
-    this.http.post(`${API}/agendamentos`, corpo).subscribe({
+    const req = this.editandoId
+      ? this.http.put(`${API}/agendamentos/${this.editandoId}`, corpo)
+      : this.http.post(`${API}/agendamentos`, corpo);
+    req.subscribe({
       next: () => { this.salvando.set(false); this.data = f.inicio.slice(0, 10); this.form.set(null); this.carregar(); },
       error: e => { this.salvando.set(false); this.erro.set(mensagemErro(e)); },
     });
   }
 
   status(a: Agendamento, status: StatusAgendamento) {
+    if (status === 'CONCLUIDO' && !window.confirm('Concluir o atendimento? Isso não pode ser desfeito.')) return;
     if (status === 'CANCELADO' && !window.confirm('Cancelar este agendamento?')) return;
     this.erro.set('');
     this.http.patch(`${API}/agendamentos/${a.id}/status`, { status }).subscribe({
