@@ -36,10 +36,9 @@ public class LembreteScheduler {
 
         DateTimeFormatter hora = DateTimeFormatter.ofPattern("HH:mm");
         for (Agendamento a : lista) {
-            String msg = "Olá, %s! Lembrete do seu horário amanhã às %s (%s com %s). Até lá!".formatted(
-                    a.getCliente().getNome(), a.getDataHoraInicio().format(hora),
+            var parametros = List.of(a.getCliente().getNome(), a.getDataHoraInicio().format(hora),
                     a.getServico().getNome(), a.getProfissional().getNome());
-            if (whatsApp.enviarMensagem(a.getCliente().getTelefone(), msg)) {
+            if (whatsApp.enviarLembrete(a.getCliente().getTelefone(), parametros)) {
                 a.setLembreteEnviado(true);
             }
         }
