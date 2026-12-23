@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
-/** Bloqueia um e-mail por 15 minutos após 5 tentativas erradas. Em memória: vale para uma única instância. */
+/** Bloqueia a combinação e-mail + IP por 15 minutos após 5 tentativas erradas. Em memória: vale para uma única instância. */
 @Component
 public class LimiteLogin {
     private static final int MAXIMO = 5;
