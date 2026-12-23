@@ -22,6 +22,8 @@ public class Agendamento {
 
     private LocalDateTime dataHoraInicio;
     private LocalDateTime dataHoraFim;
+    /** Preço combinado na marcação. */
+    private java.math.BigDecimal preco;
 
     @Enumerated(EnumType.STRING)
     @Builder.Default
