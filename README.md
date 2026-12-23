@@ -1,5 +1,5 @@
 <p align="center"><img src="frontend/public/logo-mark.svg" alt="" width="80"></p>
-<h1 align="center">Seu Barbeiro</h1>
+<h1 align="center">Navalha</h1>
 <p align="center">Gestão para barbearias: agenda, clientes, estoque e financeiro em um só lugar.</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-orange" alt="Java 17">
@@ -21,6 +21,8 @@
 | ![Clientes](docs/screenshots/clientes.png) | ![Serviços](docs/screenshots/servicos.png) |
 | **Estoque** | **Login** |
 | ![Estoque](docs/screenshots/estoque.png) | ![Login](docs/screenshots/login.png) |
+| **Horários** | |
+| ![Horários](docs/screenshots/horarios.png) | |
 
 ## Funcionalidades
 
