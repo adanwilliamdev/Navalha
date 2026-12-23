@@ -167,7 +167,12 @@ public class GoogleCalendarService {
         if (!auth.configurado()) return Optional.empty();
         return auth.conexaoAtiva(profissional).map(conexao -> {
             try {
-                return new Calendar.Builder(GoogleAuthService.TRANSPORT, GoogleAuthService.JSON, auth.credencial(conexao))
+                com.google.api.client.http.HttpRequestInitializer credencial = auth.credencial(conexao);
+                return new Calendar.Builder(GoogleAuthService.TRANSPORT, GoogleAuthService.JSON, requisicao -> {
+                    credencial.initialize(requisicao);
+                    requisicao.setConnectTimeout(3000);
+                    requisicao.setReadTimeout(5000);
+                })
                         .setApplicationName("Seu Barbeiro")
                         .build();
             } catch (IllegalStateException e) {
