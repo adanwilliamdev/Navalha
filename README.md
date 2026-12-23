@@ -25,6 +25,7 @@
 ## Funcionalidades
 
 - **Agenda:** marcação, remarcação, encaixes e bloqueio de conflitos.
+- **Horários:** expediente semanal, intervalo, folgas, feriados e sugestão de horários livres.
 - **Atendimento:** a conclusão baixa o estoque e registra receita e comissão, com o preço combinado na marcação.
 - **Cadastros:** clientes, fichas de corte e barba, barbeiros, serviços e produtos.
 - **Financeiro:** receitas, despesas, saldo e comissões por período.
@@ -108,7 +109,6 @@ O GitHub Actions (`.github/workflows/ci.yml`) roda os testes do backend e o buil
 
 ## Roadmap
 
-- [ ] Horário de funcionamento e folgas
 - [ ] Agendamento online pelo cliente
 - [ ] Agenda em grade por barbeiro
 - [ ] Forma de pagamento, fechamento de caixa e estorno
