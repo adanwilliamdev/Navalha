@@ -26,7 +26,7 @@ class AgendamentoServiceTest {
     private final GoogleCalendarService calendar = mock(GoogleCalendarService.class);
 
     private final AgendamentoService service = new AgendamentoService(agendamentos, clientes, profissionais,
-            servicos, produtos, lancamentos, calendar);
+            servicos, produtos, lancamentos, calendar, mock(HorarioService.class));
 
     private AgendamentoRequest prepararCenario(boolean encaixe, long conflitos) {
         when(clientes.findById(1L)).thenReturn(Optional.of(Cliente.builder().id(1L).nome("Ana").build()));
