@@ -32,17 +32,23 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest req) {
-        if (limite.bloqueado(req.email())) {
+    public LoginResponse login(@Valid @RequestBody LoginRequest req,
+                              jakarta.servlet.http.HttpServletRequest http) {
+        // o último item do X-Forwarded-For é o acrescentado pelo nosso nginx (os anteriores são forjáveis)
+        String encaminhado = http.getHeader("X-Forwarded-For");
+        String ip = encaminhado == null ? http.getRemoteAddr()
+                : encaminhado.substring(encaminhado.lastIndexOf(',') + 1).trim();
+        String chave = req.email().trim() + "|" + ip;
+        if (limite.bloqueado(chave)) {
             throw new NegocioException("Muitas tentativas. Aguarde 15 minutos.", HttpStatus.TOO_MANY_REQUESTS);
         }
         Usuario u = usuarios.findByEmailIgnoreCase(req.email())
                 .filter(x -> encoder.matches(req.senha(), x.getSenha()))
                 .orElseThrow(() -> {
-                    limite.falhou(req.email());
+                    limite.falhou(chave);
                     return new NegocioException("E-mail ou senha inválidos.", HttpStatus.UNAUTHORIZED);
                 });
-        limite.sucesso(req.email());
+        limite.sucesso(chave);
         if (!Boolean.TRUE.equals(u.getAtivo())) {
             throw new NegocioException("Usuário inativo. Fale com o administrador.", HttpStatus.UNAUTHORIZED);
         }
