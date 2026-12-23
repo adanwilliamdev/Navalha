@@ -14,7 +14,7 @@ import { API } from '../../core/api';
     <header class="topo">
       <div>
         <h1>Minha conta</h1>
-        <p class="sub">Seus dados de acesso ao Seu Barbeiro.</p>
+        <p class="sub">Seus dados de acesso ao Navalha.</p>
       </div>
     </header>
 
