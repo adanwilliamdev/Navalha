@@ -113,7 +113,7 @@ public class GoogleAuthService {
         String refresh = resposta.getRefreshToken();
         if (refresh == null) {
             if (existente.isEmpty()) {
-                throw new NegocioException("O Google não enviou o acesso contínuo. Remova o Seu Barbeiro em "
+                throw new NegocioException("O Google não enviou o acesso contínuo. Remova o Navalha em "
                         + "myaccount.google.com/permissions e conecte novamente.");
             }
             refresh = cipher.decifrar(existente.get().getRefreshToken());
