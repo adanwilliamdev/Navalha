@@ -25,7 +25,7 @@ public class EstoqueService {
     /** Entrada de estoque; se houver custo total, atualiza o custo unitário e lança a despesa. */
     @Transactional
     public Produto entrada(Long produtoId, BigDecimal quantidade, BigDecimal custoTotal) {
-        Produto p = produtos.findById(produtoId)
+        Produto p = produtos.travar(produtoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Produto", produtoId));
         p.setQuantidadeEstoque(p.getQuantidadeEstoque().add(quantidade));
         if (custoTotal != null && custoTotal.signum() > 0) {
