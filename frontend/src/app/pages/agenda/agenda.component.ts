@@ -47,18 +47,25 @@ function hoje(): string {
               @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
             </select></div>
           <div class="campo"><label for="ag-prof">Barbeiro *</label>
-            <select id="ag-prof" name="profissional" [(ngModel)]="f.profissionalId" required>
+            <select id="ag-prof" name="profissional" [(ngModel)]="f.profissionalId" (ngModelChange)="livres.set([]); semLivres.set(false)" required>
               <option [ngValue]="null">Selecione…</option>
               @for (p of profissionais(); track p.id) { <option [ngValue]="p.id">{{ p.nome }}</option> }
             </select></div>
           <div class="campo"><label for="ag-serv">Serviço *</label>
-            <select id="ag-serv" name="servico" [(ngModel)]="f.servicoId" required>
+            <select id="ag-serv" name="servico" [(ngModel)]="f.servicoId" (ngModelChange)="livres.set([]); semLivres.set(false)" required>
               <option [ngValue]="null">Selecione…</option>
               @for (s of servicos(); track s.id) { <option [ngValue]="s.id">{{ s.nome }} ({{ s.duracaoMinutos }} min)</option> }
             </select></div>
           <div class="campo"><label for="ag-inicio">Data e hora *</label>
-            <input id="ag-inicio" type="datetime-local" name="inicio" [(ngModel)]="f.inicio" required></div>
+            <input id="ag-inicio" type="datetime-local" name="inicio" [(ngModel)]="f.inicio" (ngModelChange)="livres.set([]); semLivres.set(false)" required></div>
         </div>
+        @if (f.profissionalId && f.servicoId) {
+          <div class="form-acoes">
+            <button type="button" (click)="buscarLivres()">Ver horários livres</button>
+            @for (h of livres(); track h) { <button type="button" class="mini" (click)="f.inicio = f.inicio.slice(0, 10) + 'T' + h">{{ h }}</button> }
+            @if (semLivres()) { <span class="suave">Nenhum horário livre, ou barbeiro sem expediente cadastrado.</span> }
+          </div>
+        }
         <div class="campo">
           <label for="ag-encaixe"><input id="ag-encaixe" type="checkbox" name="encaixe" [(ngModel)]="f.encaixe"> Encaixe: permite atender junto com outro cliente do mesmo barbeiro</label>
         </div>
@@ -184,11 +191,28 @@ export class AgendaComponent implements OnInit {
   editar(a: Agendamento) {
     this.erro.set('');
     this.editandoId = a.id;
+    this.livres.set([]);
+    this.semLivres.set(false);
     this.form.set({ clienteId: a.cliente.id!, profissionalId: a.profissional.id!, servicoId: a.servico.id!,
       inicio: a.dataHoraInicio.slice(0, 16), encaixe: a.encaixe });
   }
 
+  livres = signal<string[]>([]);
+  semLivres = signal(false);
+
+  buscarLivres() {
+    const f = this.form()!;
+    const params = new HttpParams().set('profissionalId', f.profissionalId!).set('servicoId', f.servicoId!)
+      .set('data', f.inicio.slice(0, 10));
+    this.http.get<string[]>(`${API}/horarios/livres`, { params }).subscribe({
+      next: l => { this.livres.set(l); this.semLivres.set(!l.length); },
+      error: e => this.erro.set(mensagemErro(e)),
+    });
+  }
+
   novo() {
+    this.livres.set([]);
+    this.semLivres.set(false);
     this.editandoId = null;
     this.erro.set('');
     this.form.set({ clienteId: null, profissionalId: this.filtroProfissional, servicoId: null, inicio: `${this.data}T09:00`, encaixe: false });
