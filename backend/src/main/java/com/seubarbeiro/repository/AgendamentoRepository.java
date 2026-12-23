@@ -1,8 +1,7 @@
 package com.seubarbeiro.repository;
 
+import org.springframework.data.jpa.repository.*;
 import com.seubarbeiro.model.Agendamento;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -43,4 +42,8 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     List<Agendamento> pendentesGoogle(@Param("profissionalId") Long profissionalId,
                                       @Param("ativos") Collection<Agendamento.Status> ativos,
                                       @Param("agora") LocalDateTime agora);
+
+    @Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from Agendamento e where e.id = :id")
+    java.util.Optional<Agendamento> travar(@Param("id") Long id);
 }
