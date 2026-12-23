@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-label="Seu Barbeiro, gestão para barbearias">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" role="img" aria-label="Navalha, gestão para barbearias">
   <rect width="360" height="96" rx="16" fill="#0f172a"/>
   <rect x="22" y="22" width="52" height="52" rx="13" fill="#f59e0b"/>
   <g fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(32 32) scale(1.4)">
     <circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>
     <path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/>
   </g>
-  <text x="92" y="54" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="-.5" fill="#ffffff">Seu Barbeiro</text>
+  <text x="92" y="54" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="-.5" fill="#ffffff">Navalha</text>
   <text x="93" y="74" font-family="Inter,'Segoe UI',Arial,sans-serif" font-size="13" fill="#94a3b8">Gestão para barbearias</text>
 </svg>
