@@ -62,7 +62,7 @@ public class AgendamentoService {
 
     @Transactional
     public Agendamento atualizar(Long id, AgendamentoRequest req) {
-        Agendamento a = buscar(id);
+        Agendamento a = travar(id);
         if (a.getStatus() == Status.CONCLUIDO) {
             throw new NegocioException("Atendimento concluído não pode ser alterado.");
         }
@@ -81,11 +81,25 @@ public class AgendamentoService {
 
     @Transactional
     public Agendamento mudarStatus(Long id, Status novo) {
-        Agendamento a = buscar(id);
-        if (a.getStatus() == Status.CONCLUIDO && novo != Status.CONCLUIDO) {
+        Agendamento a = travar(id);
+        if (a.getStatus() == novo) return a;
+        if (a.getStatus() == Status.CONCLUIDO) {
             throw new NegocioException("Atendimento concluído não pode mudar de status.");
         }
-        if (a.getStatus() != Status.CONCLUIDO && novo == Status.CONCLUIDO) {
+        if (INATIVOS.contains(a.getStatus())) {
+            if (novo != Status.AGENDADO) {
+                throw new NegocioException("Reative o agendamento antes de mudar o status.");
+            }
+            // ao reativar, o horário pode já ter sido ocupado
+            Profissional prof = travarProfissional(a.getProfissional().getId());
+            if (!Boolean.TRUE.equals(a.getEncaixe())) {
+                validarHorario(a, prof, a.getDataHoraInicio(), a.getDataHoraFim());
+            }
+        }
+        if (novo == Status.CONCLUIDO) {
+            if (a.getDataHoraInicio().toLocalDate().isAfter(LocalDate.now())) {
+                throw new NegocioException("Não é possível concluir um atendimento de data futura.");
+            }
             concluir(a);
         }
         Status anterior = a.getStatus();
@@ -112,11 +126,34 @@ public class AgendamentoService {
         return agendamentos.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento", id));
     }
 
+    private Agendamento travar(Long id) {
+        return agendamentos.travar(id).orElseThrow(() -> new RecursoNaoEncontradoException("Agendamento", id));
+    }
+
+    /** Trava o barbeiro até o fim da transação: duas marcações simultâneas passam uma de cada vez. */
+    private Profissional travarProfissional(Long id) {
+        return profissionais.travar(id).orElseThrow(() -> new RecursoNaoEncontradoException("Barbeiro", id));
+    }
+
+    private void validarHorario(Agendamento a, Profissional prof, LocalDateTime inicio, LocalDateTime fim) {
+        long conflitos = agendamentos.contarConflitos(prof.getId(), inicio, fim, INATIVOS,
+                a.getId() == null ? -1L : a.getId());
+        if (conflitos > 0) {
+            throw new NegocioException(
+                    "O barbeiro já tem atendimento nesse horário. Marque como encaixe para permitir simultâneo.",
+                    HttpStatus.CONFLICT);
+        }
+        if (calendar.temCompromissoExterno(prof, inicio, fim, a.getGoogleEventId())) {
+            throw new NegocioException(
+                    "O barbeiro tem um compromisso no Google Calendar nesse horário. Marque como encaixe para ignorar.",
+                    HttpStatus.CONFLICT);
+        }
+    }
+
     private void preencher(Agendamento a, AgendamentoRequest req) {
         Cliente cliente = clientes.findById(req.clienteId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente", req.clienteId()));
-        Profissional prof = profissionais.findById(req.profissionalId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Barbeiro", req.profissionalId()));
+        Profissional prof = travarProfissional(req.profissionalId());
         Servico servico = servicos.findById(req.servicoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Serviço", req.servicoId()));
 
@@ -124,56 +161,45 @@ public class AgendamentoService {
         LocalDateTime fim = inicio.plusMinutes(servico.getDuracaoMinutos());
         boolean encaixe = Boolean.TRUE.equals(req.encaixe());
 
-        if (!encaixe) {
-            long conflitos = agendamentos.contarConflitos(prof.getId(), inicio, fim, INATIVOS,
-                    a.getId() == null ? -1L : a.getId());
-            if (conflitos > 0) {
-                throw new NegocioException(
-                        "O barbeiro já tem atendimento nesse horário. Marque como encaixe para permitir simultâneo.",
-                        HttpStatus.CONFLICT);
-            }
-            if (calendar.temCompromissoExterno(prof, inicio, fim, a.getGoogleEventId())) {
-                throw new NegocioException(
-                        "O barbeiro tem um compromisso no Google Calendar nesse horário. Marque como encaixe para ignorar.",
-                        HttpStatus.CONFLICT);
-            }
+        if (!encaixe) validarHorario(a, prof, inicio, fim);
+
+        // o preço fica congelado no momento da marcação; só muda se o serviço mudar
+        if (a.getPreco() == null || !a.getServico().getId().equals(servico.getId())) {
+            a.setPreco(servico.getPreco());
         }
+        if (!inicio.equals(a.getDataHoraInicio())) a.setLembreteEnviado(false);
         a.setCliente(cliente);
         a.setProfissional(prof);
         a.setServico(servico);
         a.setDataHoraInicio(inicio);
         a.setDataHoraFim(fim);
         a.setEncaixe(encaixe);
-        a.setLembreteEnviado(false);
     }
 
     /** Baixa de estoque dos insumos + receita do serviço + comissão da profissional. */
     private void concluir(Agendamento a) {
         Servico servico = a.getServico();
         for (ServicoInsumo insumo : servico.getInsumos()) {
-            Produto p = produtos.findById(insumo.getProduto().getId())
-                    .orElseThrow(() -> new RecursoNaoEncontradoException("Produto", insumo.getProduto().getId()));
-            BigDecimal restante = p.getQuantidadeEstoque().subtract(insumo.getQuantidade());
-            if (restante.signum() < 0) {
+            Produto p = insumo.getProduto();
+            if (produtos.debitar(p.getId(), insumo.getQuantidade()) == 0) {
                 throw new NegocioException("Estoque insuficiente de " + p.getNome() + ".");
             }
-            p.setQuantidadeEstoque(restante);
-            produtos.save(p);
         }
-        LocalDate hoje = LocalDate.now();
+        BigDecimal preco = a.getPreco() != null ? a.getPreco() : servico.getPreco();
+        LocalDate dia = a.getDataHoraInicio().toLocalDate();
         String descricao = servico.getNome() + " - " + a.getCliente().getNome();
         lancamentos.save(Lancamento.builder()
                 .tipo(Lancamento.Tipo.RECEITA).categoria("SERVICO").descricao(descricao)
-                .valor(servico.getPreco()).data(hoje).agendamentoId(a.getId())
+                .valor(preco).data(dia).agendamentoId(a.getId())
                 .profissional(a.getProfissional()).build());
 
-        BigDecimal comissao = servico.getPreco()
+        BigDecimal comissao = preco
                 .multiply(a.getProfissional().getComissaoPadrao())
                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
         if (comissao.signum() > 0) {
             lancamentos.save(Lancamento.builder()
                     .tipo(Lancamento.Tipo.DESPESA).categoria("COMISSAO")
-                    .descricao("Comissão: " + descricao).valor(comissao).data(hoje)
+                    .descricao("Comissão: " + descricao).valor(comissao).data(dia)
                     .agendamentoId(a.getId()).profissional(a.getProfissional()).build());
         }
     }
