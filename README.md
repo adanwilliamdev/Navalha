@@ -3,7 +3,7 @@
 <p align="center">Gestão para barbearias: agenda, clientes, estoque e financeiro em um só lugar.</p>
 <p align="center">
   <img src="https://img.shields.io/badge/Java-17-orange" alt="Java 17">
-  <img src="https://img.shields.io/badge/Spring_Boot-3.3-6DB33F" alt="Spring Boot 3.3">
+  <img src="https://img.shields.io/badge/Spring_Boot-4.2-6DB33F" alt="Spring Boot 4.2">
   <img src="https://img.shields.io/badge/Angular-19-DD0031" alt="Angular 19">
   <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1" alt="PostgreSQL 16">
 </p>
@@ -99,6 +99,7 @@ Olá, {{1}}! Lembrete do seu horário amanhã às {{2}} ({{3}} com {{4}}). Até 
 
 ## Atualizando uma instalação existente
 
+- O Spring Boot passou de 3.3 para 4.2. A migration `V6` cria o histórico de estornos (tabela `estornos`).
 - Faça backup do banco. A migration `V4` adiciona o preço aos agendamentos.
 - O `.env` agora precisa ter `SEUBARBEIRO_JWT_SECRET` e `SEUBARBEIRO_ADMIN_SENHA`.
 - Se o administrador ainda usa `admin123`, troque em **Minha conta**.
