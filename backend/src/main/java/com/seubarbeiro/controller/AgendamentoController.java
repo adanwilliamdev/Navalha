@@ -46,6 +46,11 @@ public class AgendamentoController {
         return service.mudarStatus(id, req.status());
     }
 
+    @PostMapping("/{id}/estorno")
+    public Agendamento estornar(@PathVariable Long id) {
+        return service.estornar(id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(@PathVariable Long id) {
