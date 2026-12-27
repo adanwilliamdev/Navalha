@@ -67,6 +67,30 @@ class AgendamentoServiceTest {
     }
 
     @Test
+    void estornoArquivaAntesDeApagar() {
+        Agendamento a = service.criar(prepararCenario(false, 0));
+        a.setId(9L);
+        a.setStatus(Agendamento.Status.CONCLUIDO);
+        when(agendamentos.travar(9L)).thenReturn(Optional.of(a));
+
+        service.estornar(9L);
+
+        var ordem = inOrder(lancamentos);
+        ordem.verify(lancamentos).arquivarEstorno(9L, "sistema");
+        ordem.verify(lancamentos).deleteByAgendamentoId(9L);
+        assertEquals(Agendamento.Status.CONFIRMADO, a.getStatus());
+    }
+
+    @Test
+    void naoEstornaOQueNaoFoiConcluido() {
+        Agendamento a = service.criar(prepararCenario(false, 0));
+        when(agendamentos.travar(9L)).thenReturn(Optional.of(a));
+
+        assertThrows(NegocioException.class, () -> service.estornar(9L));
+        verify(lancamentos, never()).deleteByAgendamentoId(any());
+    }
+
+    @Test
     void canceladoNaoPodeSerConcluido() {
         Agendamento a = service.criar(prepararCenario(false, 0));
         a.setId(9L);
