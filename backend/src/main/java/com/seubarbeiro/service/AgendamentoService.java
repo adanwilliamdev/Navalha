@@ -114,6 +114,21 @@ public class AgendamentoService {
         return salvo;
     }
 
+    /** Desfaz uma conclusão feita por engano: devolve os insumos e apaga receita e comissão. */
+    @Transactional
+    public Agendamento estornar(Long id) {
+        Agendamento a = travar(id);
+        if (a.getStatus() != Status.CONCLUIDO) {
+            throw new NegocioException("Só atendimentos concluídos podem ser estornados.");
+        }
+        for (ServicoInsumo insumo : a.getServico().getInsumos()) {
+            produtos.debitar(insumo.getProduto().getId(), insumo.getQuantidade().negate());
+        }
+        lancamentos.deleteByAgendamentoId(id);
+        a.setStatus(Status.CONFIRMADO);
+        return agendamentos.save(a);
+    }
+
     @Transactional
     public void remover(Long id) {
         Agendamento a = buscar(id);
