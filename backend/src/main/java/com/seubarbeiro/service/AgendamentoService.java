@@ -124,6 +124,8 @@ public class AgendamentoService {
         for (ServicoInsumo insumo : a.getServico().getInsumos()) {
             produtos.debitar(insumo.getProduto().getId(), insumo.getQuantidade().negate());
         }
+        var login = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        lancamentos.arquivarEstorno(id, login == null ? "sistema" : login.getName());
         lancamentos.deleteByAgendamentoId(id);
         a.setStatus(Status.CONFIRMADO);
         return agendamentos.save(a);
