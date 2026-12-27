@@ -11,6 +11,9 @@ import java.util.List;
 
 public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
 
+    void deleteByAgendamentoId(Long agendamentoId);
+
+
     List<Lancamento> findByDataBetweenOrderByDataDescIdDesc(LocalDate de, LocalDate ate);
 
     @Query("select coalesce(sum(l.valor), 0) from Lancamento l where l.tipo = :tipo and l.data between :de and :ate")
