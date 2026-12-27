@@ -6,6 +6,7 @@ import { mensagemErro } from '../../core/erro';
 import { Agendamento, AgendamentoRequest, Cliente, Profissional, Servico, StatusAgendamento } from '../../core/models';
 import { API } from '../../core/api';
 import { IconeComponent } from '../../shared/icone.component';
+import { AuthService } from '../../core/auth.service';
 import { statusRotulo } from '../../core/rotulos';
 
 function hoje(): string {
@@ -42,9 +43,10 @@ function hoje(): string {
         <h2>{{ editandoId ? 'Remarcar agendamento' : 'Novo agendamento' }}</h2>
         <div class="form-grid">
           <div class="campo"><label for="ag-cliente">Cliente *</label>
+            <input type="search" name="buscaCliente" aria-label="Buscar cliente" placeholder="Buscar por nome ou telefone" [(ngModel)]="busca">
             <select id="ag-cliente" name="cliente" [(ngModel)]="f.clienteId" required>
               <option [ngValue]="null">Selecione…</option>
-              @for (c of clientes(); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
+              @for (c of filtrados(f.clienteId); track c.id) { <option [ngValue]="c.id">{{ c.nome }}</option> }
             </select></div>
           <div class="campo"><label for="ag-prof">Barbeiro *</label>
             <select id="ag-prof" name="profissional" [(ngModel)]="f.profissionalId" (ngModelChange)="livres.set([]); semLivres.set(false)" required>
@@ -76,9 +78,29 @@ function hoje(): string {
       </form>
     }
 
+    <div class="grade" aria-label="Agenda por barbeiro">
+      <div class="horas"><b></b>@for (h of horas(); track h) { <span>{{ h }}h</span> }</div>
+      @for (p of colunas(); track p.id) {
+        <div class="coluna">
+          <b>{{ p.nome }}</b>
+          <div class="trilho" [style.height.px]="horas().length * 60" (click)="clicar($event, p)">
+            @for (a of doBarbeiro(p); track a.id) {
+              <button type="button" [class]="'bloco ' + a.status" [class.encaixado]="a.encaixe"
+                [style.top.px]="minutos(a.dataHoraInicio) - horas()[0] * 60"
+                [style.height.px]="minutos(a.dataHoraFim) - minutos(a.dataHoraInicio)"
+                [title]="a.cliente.nome + ' · ' + a.servico.nome"
+                (click)="$event.stopPropagation(); abrir(a)">
+                {{ a.dataHoraInicio | date:'HH:mm' }} {{ a.cliente.nome }}
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
     <ul class="livro">
       @for (a of agendamentos(); track a.id) {
-        <li class="atend" [class.apagado]="a.status === 'CANCELADO' || a.status === 'FALTOU'" [class.agora]="emAndamento(a)">
+        <li class="atend" [id]="'atend-' + a.id" [class.apagado]="a.status === 'CANCELADO' || a.status === 'FALTOU'" [class.agora]="emAndamento(a)">
           <div class="hora">
             <strong>{{ a.dataHoraInicio | date:'HH:mm' }}</strong>
             <small>até {{ a.dataHoraFim | date:'HH:mm' }}</small>
@@ -101,6 +123,9 @@ function hoje(): string {
               <button class="mini" (click)="status(a, 'FALTOU')">Faltou</button>
               <button class="mini perigo" (click)="status(a, 'CANCELADO')">Cancelar</button>
             }
+            @if (a.status === 'CONCLUIDO' && auth.isAdmin()) {
+              <button class="mini" (click)="estornar(a)">Estornar</button>
+            }
             @if (a.status === 'CANCELADO' || a.status === 'FALTOU') {
               <button class="mini" (click)="status(a, 'AGENDADO')">Reativar</button>
             }
@@ -117,6 +142,16 @@ function hoje(): string {
   `,
   styles: [`
     /* a agenda é uma lista de horários: linhas finas, hora à esquerda */
+    .grade { display: flex; overflow-x: auto; margin-bottom: 1.25rem; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-g); }
+    .grade b { display: block; height: 2.4rem; padding: .5rem; font-size: .85rem; white-space: nowrap; }
+    .horas { flex: none; width: 3.2rem; }
+    .horas span { display: block; height: 60px; padding-left: .6rem; font-size: .72rem; color: var(--texto-suave); }
+    .coluna { flex: 1; min-width: 9rem; border-left: 1px solid var(--borda); }
+    .trilho { position: relative; cursor: copy; background: repeating-linear-gradient(transparent 0 59px, var(--borda) 59px 60px); }
+    .bloco { position: absolute; left: 3px; right: 3px; min-height: 22px; overflow: hidden; display: block; text-align: left; padding: 2px 6px; font-size: .75rem; line-height: 1.3; background: #fef3c7; border: 0; border-left: 3px solid var(--acento); }
+    .bloco.CONFIRMADO { background: #e2e8f0; border-color: var(--marinho); }
+    .bloco.CONCLUIDO { background: #dcfce7; border-color: var(--ok); }
+    .bloco.encaixado { left: 35%; z-index: 1; }
     .livro { list-style: none; margin: 0; padding: 0; overflow: hidden; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--sombra); }
     .atend {
       position: relative; display: grid; grid-template-columns: 6rem 1fr auto auto; align-items: center; gap: 1.1rem;
@@ -187,6 +222,54 @@ export class AgendaComponent implements OnInit {
   }
 
   editandoId: number | null = null;
+  auth = inject(AuthService);
+  busca = '';
+
+  filtrados(atual: number | null): Cliente[] {
+    const q = this.busca.trim().toLowerCase();
+    return this.clientes().filter(c => !q || c.id === atual || `${c.nome} ${c.telefone ?? ''}`.toLowerCase().includes(q));
+  }
+
+  colunas(): Profissional[] {
+    return this.profissionais().filter(p => !this.filtroProfissional || p.id === this.filtroProfissional);
+  }
+
+  doBarbeiro(p: Profissional): Agendamento[] {
+    return this.agendamentos().filter(a => a.profissional.id === p.id && a.status !== 'CANCELADO' && a.status !== 'FALTOU');
+  }
+
+  minutos(dataHora: string): number {
+    return Number(dataHora.slice(11, 13)) * 60 + Number(dataHora.slice(14, 16));
+  }
+
+  /** Das 8h às 20h, ampliando se houver atendimento fora disso. */
+  horas(): number[] {
+    const l = this.agendamentos();
+    const de = Math.min(8, ...l.map(a => Math.floor(this.minutos(a.dataHoraInicio) / 60)));
+    const ate = Math.max(20, ...l.map(a => Math.ceil(this.minutos(a.dataHoraFim) / 60)));
+    return Array.from({ length: ate - de }, (_, i) => de + i);
+  }
+
+  clicar(e: MouseEvent, p: Profissional) {
+    const y = e.clientY - (e.currentTarget as HTMLElement).getBoundingClientRect().top;
+    const m = this.horas()[0] * 60 + Math.floor(y / 30) * 30;
+    const hora = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    this.novo();
+    this.form.update(f => ({ ...f!, profissionalId: p.id!, inicio: `${this.data}T${hora}` }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  abrir(a: Agendamento) {
+    document.getElementById('atend-' + a.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  estornar(a: Agendamento) {
+    if (!window.confirm('Estornar? A receita e a comissão serão apagadas e os insumos voltam ao estoque.')) return;
+    this.http.post(`${API}/agendamentos/${a.id}/estorno`, {}).subscribe({
+      next: () => this.carregar(),
+      error: e => this.erro.set(mensagemErro(e)),
+    });
+  }
 
   editar(a: Agendamento) {
     this.erro.set('');
@@ -211,6 +294,7 @@ export class AgendaComponent implements OnInit {
   }
 
   novo() {
+    this.busca = '';
     this.livres.set([]);
     this.semLivres.set(false);
     this.editandoId = null;
