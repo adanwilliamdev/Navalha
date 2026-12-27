@@ -2,6 +2,7 @@ package com.seubarbeiro.controller;
 
 import com.seubarbeiro.dto.ComissaoResumo;
 import com.seubarbeiro.dto.ResumoFinanceiro;
+import com.seubarbeiro.exception.NegocioException;
 import com.seubarbeiro.model.Lancamento;
 import com.seubarbeiro.repository.LancamentoRepository;
 import jakarta.validation.Valid;
@@ -33,12 +34,16 @@ public class FinanceiroController {
     @ResponseStatus(HttpStatus.CREATED)
     public Lancamento criar(@Valid @RequestBody Lancamento lancamento) {
         lancamento.setId(null);
+        lancamento.setAgendamentoId(null);
         return lancamentos.save(lancamento);
     }
 
     @DeleteMapping("/lancamentos/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void remover(@PathVariable Long id) {
+        if (lancamentos.findById(id).map(l -> l.getAgendamentoId() != null).orElse(false)) {
+            throw new NegocioException("Lançamento de atendimento: faça o estorno pela agenda.");
+        }
         lancamentos.deleteById(id);
     }
 
