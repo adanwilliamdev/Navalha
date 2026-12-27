@@ -1,3 +1,4 @@
+import { dialogo } from '../../shared/dialogo';
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -43,6 +44,7 @@ function hoje(): string {
         <h2>{{ editandoId ? 'Remarcar agendamento' : 'Novo agendamento' }}</h2>
         <div class="form-grid">
           <div class="campo"><label for="ag-cliente">Cliente *</label>
+            <button type="button" class="mini" (click)="novoCliente()">+ Novo cliente</button>
             <input type="search" name="buscaCliente" aria-label="Buscar cliente" placeholder="Buscar por nome ou telefone" [(ngModel)]="busca">
             <select id="ag-cliente" name="cliente" [(ngModel)]="f.clienteId" required>
               <option [ngValue]="null">Selecione…</option>
@@ -225,6 +227,19 @@ export class AgendaComponent implements OnInit {
   auth = inject(AuthService);
   busca = '';
 
+  async novoCliente() {
+    const r = await dialogo('Novo cliente', ['Nome', 'Telefone']);
+    if (!r?.[0]) return;
+    this.http.post<Cliente>(`${API}/clientes`, { nome: r[0], telefone: r[1] }).subscribe({
+      next: c => {
+        this.clientes.update(l => [...l, c]);
+        this.busca = '';
+        this.form.update(f => f && { ...f, clienteId: c.id! });
+      },
+      error: e => this.erro.set(mensagemErro(e)),
+    });
+  }
+
   filtrados(atual: number | null): Cliente[] {
     const q = this.busca.trim().toLowerCase();
     return this.clientes().filter(c => !q || c.id === atual || `${c.nome} ${c.telefone ?? ''}`.toLowerCase().includes(q));
@@ -263,8 +278,8 @@ export class AgendaComponent implements OnInit {
     document.getElementById('atend-' + a.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  estornar(a: Agendamento) {
-    if (!window.confirm('Estornar? A receita e a comissão serão apagadas e os insumos voltam ao estoque.')) return;
+  async estornar(a: Agendamento) {
+    if (!(await dialogo('Estornar? A receita e a comissão serão apagadas e os insumos voltam ao estoque.'))) return;
     this.http.post(`${API}/agendamentos/${a.id}/estorno`, {}).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),
@@ -317,9 +332,9 @@ export class AgendaComponent implements OnInit {
     });
   }
 
-  status(a: Agendamento, status: StatusAgendamento) {
-    if (status === 'CONCLUIDO' && !window.confirm('Concluir o atendimento? Isso não pode ser desfeito.')) return;
-    if (status === 'CANCELADO' && !window.confirm('Cancelar este agendamento?')) return;
+  async status(a: Agendamento, status: StatusAgendamento) {
+    if (status === 'CONCLUIDO' && !(await dialogo('Concluir o atendimento? Isso não pode ser desfeito.'))) return;
+    if (status === 'CANCELADO' && !(await dialogo('Cancelar este agendamento?'))) return;
     this.erro.set('');
     this.http.patch(`${API}/agendamentos/${a.id}/status`, { status }).subscribe({
       next: () => this.carregar(),

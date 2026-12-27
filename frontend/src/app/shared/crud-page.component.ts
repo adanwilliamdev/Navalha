@@ -1,3 +1,4 @@
+import { dialogo } from './dialogo';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
@@ -197,8 +198,8 @@ export class CrudPageComponent implements OnInit {
     });
   }
 
-  excluir(item: any) {
-    if (!window.confirm(`Excluir ${this.cfg.feminino ? 'esta' : 'este'} ${this.cfg.singular}?`)) return;
+  async excluir(item: any) {
+    if (!(await dialogo(`Excluir ${this.cfg.feminino ? 'esta' : 'este'} ${this.cfg.singular}?`))) return;
     this.http.delete(`${this.cfg.url}/${item.id}`).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),

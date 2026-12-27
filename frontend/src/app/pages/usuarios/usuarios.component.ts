@@ -1,3 +1,4 @@
+import { dialogo } from '../../shared/dialogo';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -227,9 +228,9 @@ export class UsuariosComponent implements OnInit {
     });
   }
 
-  alternarAtivo(u: Usuario) {
+  async alternarAtivo(u: Usuario) {
     const acao = u.ativo ? 'Desativar' : 'Ativar';
-    if (!window.confirm(`${acao} o acesso de ${u.nome}?`)) return;
+    if (!(await dialogo(`${acao} o acesso de ${u.nome}?`))) return;
     this.limpar();
     const corpo = {
       nome: u.nome, email: u.email, telefone: u.telefone ?? null, perfis: u.perfis, ativo: !u.ativo,

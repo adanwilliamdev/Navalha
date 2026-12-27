@@ -26,11 +26,13 @@
 
 ## Funcionalidades
 
-- **Agenda:** marcação, remarcação, encaixes e bloqueio de conflitos.
+- **Agenda:** grade por barbeiro, busca e cadastro rápido de cliente, estorno de atendimento, marcação, remarcação, encaixes e bloqueio de conflitos.
 - **Horários:** expediente semanal, intervalo, folgas, feriados e sugestão de horários livres.
 - **Atendimento:** a conclusão baixa o estoque e registra receita e comissão, com o preço combinado na marcação.
 - **Cadastros:** clientes, fichas de corte e barba, barbeiros, serviços e produtos.
 - **Financeiro:** receitas, despesas, saldo e comissões por período.
+- **Interface:** tema claro e escuro, menu por grupos e confirmações no próprio app.
+- **Backup:** cópia diária do banco em `./backups`, por 7 dias. Restauração: `pg_restore --clean -d seu_barbeiro arquivo.dump`. Guarde também uma cópia fora do servidor.
 - **Integrações:** Google Calendar por barbeiro e lembretes por WhatsApp.
 - **Acesso:** login com JWT, perfis de administrador, barbeiro e cliente, e bloqueio após 5 senhas erradas.
 
@@ -112,7 +114,9 @@ O GitHub Actions (`.github/workflows/ci.yml`) roda os testes do backend e o buil
 ## Roadmap
 
 - [ ] Agendamento online pelo cliente
-- [ ] Agenda em grade por barbeiro
-- [ ] Forma de pagamento, fechamento de caixa e estorno
+- [x] Agenda em grade por barbeiro
+- [x] Estorno de atendimento
+- [ ] Forma de pagamento e fechamento de caixa
 - [ ] Histórico do cliente e galeria de fotos
-- [ ] Backup automático e HTTPS
+- [x] Backup automático
+- [ ] HTTPS

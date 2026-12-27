@@ -13,6 +13,19 @@ services:
       interval: 5s
       retries: 10
 
+  # cópia diária do banco em ./backups (mantém 7 dias)
+  backup:
+    restart: unless-stopped
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-seubarbeiro}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "-c", "while true; do f=/backups/navalha-$$(date +%F).dump; pg_dump -h db -U ${DB_USER:-seubarbeiro} -Fc seu_barbeiro > $$f.tmp && mv $$f.tmp $$f; find /backups -name '*.dump' -mtime +7 -delete; sleep 86400; done"]
+
   backend:
     restart: unless-stopped
     build: ./backend

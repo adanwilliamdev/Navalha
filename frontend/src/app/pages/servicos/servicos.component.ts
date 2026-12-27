@@ -1,3 +1,4 @@
+import { dialogo } from '../../shared/dialogo';
 import { CurrencyPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -144,8 +145,8 @@ export class ServicosComponent implements OnInit {
     });
   }
 
-  excluir(s: Servico) {
-    if (!window.confirm(`Excluir o serviço "${s.nome}"?`)) return;
+  async excluir(s: Servico) {
+    if (!(await dialogo(`Excluir o serviço "${s.nome}"?`))) return;
     this.http.delete(`${API}/servicos/${s.id}`).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),

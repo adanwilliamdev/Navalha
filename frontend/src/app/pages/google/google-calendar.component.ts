@@ -1,3 +1,4 @@
+import { dialogo } from '../../shared/dialogo';
 import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -149,8 +150,8 @@ export class GoogleCalendarComponent implements OnInit {
     });
   }
 
-  desconectar(p: GoogleConexao) {
-    if (!window.confirm(`Desconectar o Google Agenda de ${p.profissionalNome}? Os eventos já criados permanecem no Google.`)) return;
+  async desconectar(p: GoogleConexao) {
+    if (!(await dialogo(`Desconectar o Google Agenda de ${p.profissionalNome}? Os eventos já criados permanecem no Google.`))) return;
     this.limpar();
     this.ocupado.set(true);
     this.http.post(`${API}/google/profissionais/${p.profissionalId}/desconectar`, {}).subscribe({

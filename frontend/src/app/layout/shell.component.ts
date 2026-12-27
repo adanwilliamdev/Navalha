@@ -4,7 +4,7 @@ import { AuthService } from '../core/auth.service';
 import { IconeComponent, NomeIcone } from '../shared/icone.component';
 import { LogoComponent } from '../shared/logo.component';
 
-interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'equipe' | 'admin'; }
+interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'equipe' | 'admin'; grupo?: string; }
 
 @Component({
   selector: 'app-shell',
@@ -20,6 +20,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
         <nav aria-label="Principal">
           @for (item of menu; track item.rota) {
             @if (visivel(item)) {
+              @if (item.grupo) { <small class="grupo">{{ item.grupo }}</small> }
               <a [routerLink]="item.rota" routerLinkActive="ativo">
                 <app-icone [nome]="item.icone" />
                 <span>{{ item.rotulo }}</span>
@@ -34,6 +35,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
             <strong>{{ auth.sessao()?.nome }}</strong>
             <small>{{ papel() }}</small>
           </div>
+          <button class="sair" type="button" aria-label="Alternar tema claro e escuro" title="Tema" (click)="alternarTema()">◐</button>
           <button class="sair" type="button" aria-label="Sair" title="Sair" (click)="auth.logout()">
             <app-icone nome="sair" />
           </button>
@@ -70,7 +72,8 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
     nav a.ativo app-icone { color: var(--acento); }
     nav a:focus-visible, .sair:focus-visible, .marca:focus-visible { outline-color: var(--acento); outline-offset: -2px; }
 
-    .perfil { display: flex; align-items: center; gap: .7rem; padding: .75rem .55rem 0; border-top: 1px solid rgba(255, 255, 255, .08); }
+    .grupo { padding: .8rem .75rem .2rem; font-size: .72rem; opacity: .7; }
+    .perfil { display: flex; align-items: center; gap: .4rem; padding: .75rem .55rem 0; border-top: 1px solid rgba(255, 255, 255, .08); }
     .avatar {
       flex: none; width: 2.25rem; height: 2.25rem; display: grid; place-items: center;
       border-radius: 50%; background: var(--acento); color: var(--marinho);
@@ -79,7 +82,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
     .quem { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
     .quem strong { font-size: .875rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .quem small { color: var(--marinho-txt); font-size: .75rem; }
-    .sair { flex: none; width: 2.25rem; height: 2.25rem; padding: 0; color: var(--marinho-txt); background: transparent; border-color: transparent; box-shadow: none; }
+    .sair { flex: none; width: 1.7rem; height: 2.25rem; padding: 0; color: var(--marinho-txt); background: transparent; border-color: transparent; box-shadow: none; }
     .sair:hover { background: rgba(255, 255, 255, .1); border-color: transparent; color: #fff; }
 
     main { flex: 1; min-width: 0; max-width: 1180px; margin: 0 auto; padding: 2rem 2rem 3rem; }
@@ -92,7 +95,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: NomeIcone; acesso?: 'e
         flex-direction: row; align-items: center; gap: .25rem; padding: .4rem .5rem;
         border-top: 1px solid rgba(255, 255, 255, .08);
       }
-      .marca, .quem { display: none; }
+      .marca, .quem, .grupo { display: none; }
       nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; gap: .15rem; }
       nav a { flex: none; flex-direction: column; gap: .1rem; padding: .4rem .75rem; font-size: .68rem; }
       nav a.ativo::before { top: 0; bottom: auto; left: 25%; right: 25%; width: auto; height: 3px; border-radius: 0 0 3px 3px; }
@@ -108,19 +111,26 @@ export class ShellComponent implements OnInit {
   menu: ItemMenu[] = [
     { rota: '/dashboard', rotulo: 'Painel', icone: 'painel', acesso: 'equipe' },
     { rota: '/agenda', rotulo: 'Agenda', icone: 'agenda', acesso: 'equipe' },
-    { rota: '/clientes', rotulo: 'Clientes', icone: 'clientes', acesso: 'equipe' },
+    { rota: '/horarios', rotulo: 'Horários', icone: 'agenda', acesso: 'equipe' },
+    { rota: '/clientes', rotulo: 'Clientes', icone: 'clientes', acesso: 'equipe', grupo: 'Cadastros' },
     { rota: '/fichas-tecnicas', rotulo: 'Fichas', icone: 'fichas', acesso: 'equipe' },
     { rota: '/profissionais', rotulo: 'Barbeiros', icone: 'profissionais', acesso: 'equipe' },
     { rota: '/servicos', rotulo: 'Serviços', icone: 'servicos', acesso: 'equipe' },
-    { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque', acesso: 'equipe' },
+    { rota: '/estoque', rotulo: 'Estoque', icone: 'estoque', acesso: 'equipe', grupo: 'Gestão' },
     { rota: '/financeiro', rotulo: 'Financeiro', icone: 'financeiro', acesso: 'admin' },
-    { rota: '/horarios', rotulo: 'Horários', icone: 'agenda', acesso: 'equipe' },
-    { rota: '/google-calendar', rotulo: 'Google Agenda', icone: 'sincronizar', acesso: 'equipe' },
+    { rota: '/google-calendar', rotulo: 'Google Agenda', icone: 'sincronizar', acesso: 'equipe', grupo: 'Ajustes' },
     { rota: '/usuarios', rotulo: 'Usuários', icone: 'usuarios', acesso: 'admin' },
     { rota: '/conta', rotulo: 'Minha conta', icone: 'conta' },
   ];
 
+  alternarTema() {
+    const raiz = document.documentElement;
+    raiz.dataset['tema'] = raiz.dataset['tema'] === 'escuro' ? '' : 'escuro';
+    localStorage.setItem('navalha.tema', raiz.dataset['tema']!);
+  }
+
   ngOnInit() {
+    document.documentElement.dataset['tema'] = localStorage.getItem('navalha.tema') ?? '';
     // atualiza nome/perfis; se a conta foi desativada o interceptor recebe 401 e desloga
     this.auth.sincronizar().subscribe({ error: () => {} });
   }

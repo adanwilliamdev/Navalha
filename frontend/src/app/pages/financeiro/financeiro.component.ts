@@ -1,3 +1,4 @@
+import { dialogo } from '../../shared/dialogo';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -160,8 +161,8 @@ export class FinanceiroComponent implements OnInit {
     });
   }
 
-  excluir(l: Lancamento) {
-    if (!window.confirm('Excluir este lançamento?')) return;
+  async excluir(l: Lancamento) {
+    if (!(await dialogo('Excluir este lançamento?'))) return;
     this.http.delete(`${API}/financeiro/lancamentos/${l.id}`).subscribe({
       next: () => this.carregar(),
       error: e => this.erro.set(mensagemErro(e)),

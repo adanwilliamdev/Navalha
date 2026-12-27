@@ -223,3 +223,17 @@ tbody tr:hover td.celula-vazia { background: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ───────────── tema escuro ───────────── */
+html[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #0b1120; --superficie: #131c31; --superficie-2: #1e293b; --superficie-3: #334155;
+  --borda: #26334d; --borda-forte: #3b4a66; --texto: #e2e8f0; --texto-suave: #94a3b8;
+  --marinho-3: #cbd5e1; --acento-texto: #fbbf24; --ok: #4ade80; --erro: #f87171; --info: #93c5fd; --aviso-texto: #fcd34d;
+}
+[data-tema='escuro'] :is(input, select, textarea, select option), [data-tema='escuro'] button:not(.primario, .sair, .bloco) { background-color: var(--superficie-2); color: var(--texto); }
+[data-tema='escuro'] button.perigo { color: var(--erro); }
+[data-tema='escuro'] td { border-color: var(--borda); }
+[data-tema='escuro'] .bloco { color: #0f172a; }
+dialog.card { width: min(92vw, 26rem); color: var(--texto); }
+dialog::backdrop { background: rgba(2, 6, 23, .55); }

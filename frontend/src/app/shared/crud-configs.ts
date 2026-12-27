@@ -1,3 +1,4 @@
+import { dialogo } from './dialogo';
 import { HttpClient } from '@angular/common/http';
 import { API } from '../core/api';
 
@@ -113,12 +114,11 @@ export const PRODUTOS: CrudConfig = {
   ],
   acoes: [{
     rotulo: 'Entrada',
-    executar: (p, { http, recarregar, erro }) => {
-      const q = window.prompt(`Quantidade a dar entrada de "${p.nome}" (${p.unidade ?? 'un'}):`);
-      const quantidade = q ? Number(q.replace(',', '.')) : NaN;
-      if (!(quantidade > 0)) return;
-      const c = window.prompt('Custo total da compra em R$ (opcional, deixe vazio para não lançar despesa):');
-      const custoTotal = c ? Number(c.replace(',', '.')) : null;
+    executar: async (p, { http, recarregar, erro }) => {
+      const r = await dialogo(`Entrada de "${p.nome}"`, [`Quantidade (${p.unidade ?? 'un'})`, 'Custo total em R$ (opcional)']);
+      const quantidade = Number(r?.[0].replace(',', '.'));
+      if (!r || !(quantidade > 0)) return;
+      const custoTotal = r[1] ? Number(r[1].replace(',', '.')) : null;
       http.post(`${API}/produtos/${p.id}/entrada`, { quantidade, custoTotal }).subscribe({ next: recarregar, error: erro });
     },
   }],
