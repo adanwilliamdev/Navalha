@@ -11,6 +11,15 @@ import java.util.List;
 
 public interface LancamentoRepository extends JpaRepository<Lancamento, Long> {
 
+    /** Guarda no histórico os lançamentos que o estorno vai apagar. */
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @org.springframework.data.jpa.repository.Query(nativeQuery = true, value = """
+            INSERT INTO estornos (agendamento_id, tipo, descricao, valor, data_lancamento, usuario)
+            SELECT agendamento_id, tipo, descricao, valor, data, :usuario FROM lancamentos WHERE agendamento_id = :id
+            """)
+    void arquivarEstorno(@org.springframework.data.repository.query.Param("id") Long id,
+                         @org.springframework.data.repository.query.Param("usuario") String usuario);
+
     void deleteByAgendamentoId(Long agendamentoId);
 
 
