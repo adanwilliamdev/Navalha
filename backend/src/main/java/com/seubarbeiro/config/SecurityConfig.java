@@ -42,6 +42,7 @@ public class SecurityConfig {
                 // "Minha conta" (dados e troca de senha): qualquer usuário autenticado, inclusive CLIENTE
                 .requestMatchers("/api/auth/**").authenticated()
                 .requestMatchers("/api/usuarios/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/api/agendamentos/*/estorno").hasRole("ADMINISTRADOR")
                 .requestMatchers("/api/financeiro/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.POST, "/api/profissionais/**", "/api/servicos/**", "/api/produtos/**", "/api/horarios/**")
